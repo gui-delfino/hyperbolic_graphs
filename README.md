@@ -19,7 +19,7 @@ Andrew P. Higginbotham, Christopher Mudry, and Claudio Chamon.
 *Graph-based emulation of $d$-dimensional curved spaces with superconducting arrays*.
 [arXiv:2605.28942](https://arxiv.org/abs/2605.28942) (2026).
 
-Mehmet Dede generated all numerical data for the 3D study.
+Mehmet Dede and Guilherme Delfino contributed equally to this work.
 
 ## 3D results
 
