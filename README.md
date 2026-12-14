@@ -23,4 +23,4 @@ sparse matrices and the 3D solver inputs and replay commands are included.
 
 See [CONTENTS.txt](CONTENTS.txt) for every file in the distribution. Before
 making the repository public, choose licenses for the code and data with the
-authors. See [GITHUB_UPLOAD.md](GITHUB_UPLOAD.md) for setup.
+authors.

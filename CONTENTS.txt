@@ -290,6 +290,4 @@ Files in the hyperbolic_graphs distribution
 3D/source/requirements.txt
 3D/source/run_config.json
 CONTENTS.txt
-GITHUB_UPLOAD.md
-INSTALL_LOCALLY.txt
 README.md
