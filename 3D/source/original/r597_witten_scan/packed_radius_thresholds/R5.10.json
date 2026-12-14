@@ -1,0 +1,110 @@
+{
+  "radius": 5.1,
+  "vertices": 9737,
+  "boundary_sites": 8522,
+  "rho_cut": 4.1214642999999995,
+  "positive_through_nT": 10.36455,
+  "negative_by_nT": 10.3646,
+  "witness_mu": 4.0,
+  "i_master": 52486,
+  "j_master": 18482,
+  "mass_zero_lambda_lower": 1.8387249333010387,
+  "details": {
+    "positive_through_nT": 10.36455,
+    "negative_by_nT": 10.3646,
+    "boundary_pair_root_nT": 10.364572233316782,
+    "stable_eigenvalue_lower_through_interval": 4.0,
+    "witness": {
+      "i_master": 52486,
+      "j_master": 18482,
+      "rho_i": 4.507671302645485,
+      "rho_j": 4.343807611889615,
+      "inverse_value": -2.0600845123567003e-08,
+      "inverse_upper": -1.9835223836418778e-08
+    },
+    "proof": [
+      {
+        "lo": 0.0,
+        "hi": 5.182275,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.7053065319970687,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 5.182275,
+        "hi": 7.773412499999999,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.3791569252808035,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 7.773412499999999,
+        "hi": 9.06898125,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.1907241685601496,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 9.06898125,
+        "hi": 9.716765625,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.09327142629028862,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 9.716765625,
+        "hi": 10.040657812500001,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.044146538555552915,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 10.040657812500001,
+        "hi": 10.202603906250001,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.019536495632349535,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 10.202603906250001,
+        "hi": 10.283576953125,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.007226099625744036,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 10.283576953125,
+        "hi": 10.3240634765625,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.001070374261837972,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 10.3240634765625,
+        "hi": 10.34430673828125,
+        "n_bad": 1,
+        "weakest_weight_lower": -0.0020075182093231402,
+        "passed": true,
+        "method": "three_step_schur",
+        "min_margin": 0.002734746407192055
+      },
+      {
+        "lo": 10.34430673828125,
+        "hi": 10.36455,
+        "n_bad": 1,
+        "weakest_weight_lower": -0.005085391662413157,
+        "passed": true,
+        "method": "bad_endpoint_inverse",
+        "min_margin": 2.6676458067091196e-09
+      }
+    ]
+  }
+}

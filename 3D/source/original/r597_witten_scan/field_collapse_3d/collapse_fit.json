@@ -1,0 +1,48 @@
+{
+  "threshold_fit": {
+    "n_sizes": 21,
+    "N_min": 7577,
+    "N_max": 55697,
+    "alpha": 1.3404472399842882,
+    "alpha_ols_se": 0.022960734105341413,
+    "alpha_ols_95pct": [
+      1.2923898711949364,
+      1.38850460877364
+    ],
+    "alpha_range_from_field_brackets": [
+      1.3404314472802026,
+      1.3404630329547396
+    ],
+    "R_squared": 0.9944561518182746,
+    "field_at_N10000_nT": 9.948949906400019
+  },
+  "plotted_sizes_fit": {
+    "n_sizes": 4,
+    "N_min": 9737,
+    "N_max": 55697,
+    "alpha": 1.3488654222567664,
+    "alpha_ols_se": 0.06314664935461382,
+    "alpha_ols_95pct": [
+      1.0771673190399722,
+      1.6205635254735606
+    ],
+    "alpha_range_from_field_brackets": [
+      1.3488488954408273,
+      1.3488819493985567
+    ],
+    "R_squared": 0.9956359077163558,
+    "field_at_N10000_nT": 10.611340587865925
+  },
+  "phi0_Wb": 2.0678338484619295e-15,
+  "common_reference_area_um2": 1,
+  "collapse": {
+    "x_common": [
+      0.0030901745635571486,
+      1.2377035708985151
+    ],
+    "n_log_spaced": 101,
+    "median_highest_over_lowest_Y": 1.3836381675651126,
+    "min_highest_over_lowest_Y": 1.38282456783125,
+    "max_highest_over_lowest_Y": 1.3991987139878304
+  }
+}

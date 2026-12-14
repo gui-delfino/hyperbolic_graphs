@@ -1,0 +1,77 @@
+{
+  "radius": 5.9,
+  "vertices": 48137,
+  "boundary_sites": 41972,
+  "rho_cut": 4.83794435,
+  "positive_through_nT": 1.15711,
+  "negative_by_nT": 1.15716,
+  "witness_mu": 4.0,
+  "i_master": 50968,
+  "j_master": 81367,
+  "mass_zero_lambda_lower": 1.5821308018429114,
+  "details": {
+    "positive_through_nT": 1.15711,
+    "negative_by_nT": 1.15716,
+    "boundary_pair_root_nT": 1.1571323602297074,
+    "stable_eigenvalue_lower_through_interval": 4.0,
+    "witness": {
+      "i_master": 50968,
+      "j_master": 81367,
+      "rho_i": 5.1296896087292625,
+      "rho_j": 5.838238540503532,
+      "inverse_value": -1.8440875113877874e-07,
+      "inverse_upper": -1.7459159055759345e-07
+    },
+    "proof": [
+      {
+        "lo": 0.0,
+        "hi": 0.578555,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.7052013246314062,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 0.578555,
+        "hi": 0.8678325,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.3789509398854319,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 0.8678325,
+        "hi": 1.01247125,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.1904692329662311,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 1.01247125,
+        "hi": 1.0847906250000001,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.09299438966896625,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 1.0847906250000001,
+        "hi": 1.1209503125000002,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.04385929621621791,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 1.1209503125000002,
+        "hi": 1.15711,
+        "n_bad": 1,
+        "weakest_weight_lower": -0.005382183294139924,
+        "passed": true,
+        "method": "bad_endpoint_inverse",
+        "min_margin": 4.6785359635272563e-08
+      }
+    ]
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "radius": 5.85,
+  "vertices": 43157,
+  "boundary_sites": 37472,
+  "rho_cut": 4.81196555,
+  "positive_through_nT": 1.36338,
+  "negative_by_nT": 1.36343,
+  "witness_mu": 4.0,
+  "i_master": 50968,
+  "j_master": 81367,
+  "mass_zero_lambda_lower": 1.5950767357088689,
+  "details": {
+    "positive_through_nT": 1.36338,
+    "negative_by_nT": 1.36343,
+    "boundary_pair_root_nT": 1.3634059348015195,
+    "stable_eigenvalue_lower_through_interval": 4.0,
+    "witness": {
+      "i_master": 50968,
+      "j_master": 81367,
+      "rho_i": 5.1296896087292625,
+      "rho_j": 5.838238540503532,
+      "inverse_value": -1.3606849998718247e-07,
+      "inverse_upper": -1.275618950091755e-07
+    },
+    "proof": [
+      {
+        "lo": 0.0,
+        "hi": 0.68169,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.7052147970305495,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 0.68169,
+        "hi": 1.022535,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.37897731683307095,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 1.022535,
+        "hi": 1.1929575,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.19050187752972297,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 1.1929575,
+        "hi": 1.2781687499999999,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.09302986389697927,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 1.2781687499999999,
+        "hi": 1.320774375,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.043896077060660905,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 1.320774375,
+        "hi": 1.36338,
+        "n_bad": 1,
+        "weakest_weight_lower": -0.005344179916236086,
+        "passed": true,
+        "method": "bad_endpoint_inverse",
+        "min_margin": 4.25148376727167e-08
+      }
+    ]
+  }
+}

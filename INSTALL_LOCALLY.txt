@@ -1,0 +1,7 @@
+This archive contains a top-level folder named hyperbolic_graphs.
+
+To place it at /Users/guilhermedelfino/hyperbolic_graphs on macOS, extract the ZIP into /Users/guilhermedelfino. For example, if the ZIP is in Downloads:
+
+  unzip ~/Downloads/hyperbolic_graphs.zip -d /Users/guilhermedelfino
+
+If the folder already exists, move or rename it first so extraction does not mix old and new files.

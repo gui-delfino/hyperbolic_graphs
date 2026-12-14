@@ -1,0 +1,37 @@
+{
+  "field_vs_radius_loglog": {
+    "slope": -11.388434088102548,
+    "intercept": 29.42377058245974,
+    "r_squared": 0.9825722834133056
+  },
+  "field_vs_N_loglog": {
+    "slope": -1.226834798582758,
+    "intercept": 16.364611559713065,
+    "r_squared": 0.9923910740154821
+  },
+  "N_exponential_in_R": {
+    "slope": 1.0012805323523848,
+    "intercept": 0.6784497282729038,
+    "r_squared": 0.9999558969289288
+  },
+  "field_exponential_in_R": {
+    "slope": -1.2283051915131127,
+    "intercept": 15.531320135963842,
+    "r_squared": 0.9921847629970252
+  },
+  "phase_vs_N_loglog": {
+    "slope": 1.2215704065878845,
+    "intercept": -15.847852723109405,
+    "r_squared": 0.9917608077577594
+  },
+  "largest_loop_area_vs_N_loglog": {
+    "slope": 1.0889065114459882,
+    "intercept": -1.158945748308573,
+    "r_squared": 0.996700795654185
+  },
+  "field_to_first_zero_bond_ratio": [
+    1.0000000006109493,
+    1.049543435668945
+  ],
+  "size_exponent_from_radius_fits": -1.2267343185304538
+}

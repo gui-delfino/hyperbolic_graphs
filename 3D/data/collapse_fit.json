@@ -1,0 +1,283 @@
+{
+  "manuscript": {
+    "alpha": 1.281,
+    "alpha_se": 0.008,
+    "provenance": "Reported fit to points and error bars recovered from the vector figure.",
+    "comparison": "The linear-response-scale fit is a reconstruction from the run tables. It matches the reported exponent and error after rounding. The vector extraction code, recovered points and its covariance were unavailable."
+  },
+  "response_fit": {
+    "source": "magnetic_max_relative_shift.csv",
+    "selection": "All included_in_figure rows with B_nT > 0. Zero-field shifts vanish by construction.",
+    "points": [
+      {
+        "layout_id": "h435_N9737",
+        "N": 9737,
+        "B_nT": [
+          0.05,
+          0.1,
+          0.2,
+          0.3,
+          0.45,
+          0.6,
+          0.8,
+          1.0,
+          1.5,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          7.5,
+          9.0,
+          10.36455
+        ]
+      },
+      {
+        "layout_id": "h435_N16517",
+        "N": 16517,
+        "B_nT": [
+          0.05,
+          0.1,
+          0.2,
+          0.3,
+          0.45,
+          0.6,
+          0.8,
+          1.0,
+          1.5,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          5.9358
+        ]
+      },
+      {
+        "layout_id": "h435_N28937",
+        "N": 28937,
+        "B_nT": [
+          0.05,
+          0.1,
+          0.2,
+          0.3,
+          0.45,
+          0.6,
+          0.8,
+          1.0,
+          1.5,
+          2.0,
+          2.48183
+        ]
+      },
+      {
+        "layout_id": "h435_N55697",
+        "N": 55697,
+        "B_nT": [
+          0.05,
+          0.1,
+          0.2,
+          0.3,
+          0.45,
+          0.6,
+          0.8,
+          1.0,
+          1.02908
+        ]
+      }
+    ],
+    "n_points": 51,
+    "N_range": [
+      9737,
+      55697
+    ],
+    "B_nT_range": [
+      0.05,
+      10.36455
+    ],
+    "model": "R_N = C * (B / 1 nT)^2 * (N / 10000)^(2 alpha)",
+    "method": "Nonlinear least squares on R_N, with a shared amplitude and fixed field exponent 2.",
+    "weighting": "Diagonal inverse variance 1 / R_N_se^2 using the paired source-jackknife errors.",
+    "parameter_order": [
+      "C",
+      "alpha"
+    ],
+    "C": 7.709208418606398e-05,
+    "C_se": 1.0734340651368032e-06,
+    "alpha": 1.2814236088676,
+    "alpha_se": 0.00834967650661213,
+    "covariance": [
+      [
+        1.1522606921961228e-12,
+        -5.789058824143702e-09
+      ],
+      [
+        -5.789058824143702e-09,
+        6.971709776507053e-05
+      ]
+    ],
+    "chi2": 146.95416692252925,
+    "degrees_of_freedom": 49,
+    "reduced_chi2": 2.9990646310720255,
+    "covariance_method": "Inverse weighted normal matrix at the optimum times chi2 / degrees_of_freedom. The reported standard errors are model-based. Fields share sources within each layout and their cross-field correlations are omitted from this diagonal fit.",
+    "unscaled_covariance": [
+      [
+        3.842066890649981e-13,
+        -1.9302881185572794e-09
+      ],
+      [
+        -1.9302881185572794e-09,
+        2.3246280537858874e-05
+      ]
+    ],
+    "unscaled_alpha_se": 0.004821439674812791,
+    "amplitude_in_R_equals_A_times_x": 0.01847788228696063
+  },
+  "threshold_fit": {
+    "source": "thresholds.csv",
+    "selection": "Every row, using each certified bracket midpoint.",
+    "N": [
+      7577,
+      9497,
+      9737,
+      11177,
+      12257,
+      13157,
+      14957,
+      16517,
+      17957,
+      19637,
+      21737,
+      24137,
+      26777,
+      28937,
+      33197,
+      36197,
+      39557,
+      43157,
+      48137,
+      52817,
+      55697
+    ],
+    "n_points": 21,
+    "N_range": [
+      7577,
+      55697
+    ],
+    "B_nT_range": [
+      1.02908,
+      12.4773
+    ],
+    "model": "ln(B_minus / 1 nT) = intercept - alpha * ln(N / 10000)",
+    "method": "Ordinary least squares in natural log coordinates.",
+    "weighting": "Equal weight for each graph size.",
+    "parameter_order": [
+      "intercept",
+      "alpha"
+    ],
+    "intercept": 2.2974670085558504,
+    "intercept_se": 0.022525871346848393,
+    "field_at_N10000_nT": 9.94894990640001,
+    "alpha": 1.340447239984288,
+    "alpha_se": 0.022960734105342332,
+    "covariance": [
+      [
+        0.0005074148799347654,
+        0.0004112091666199405
+      ],
+      [
+        0.00041120916661994045,
+        0.0005271953106562305
+      ]
+    ],
+    "covariance_method": "Inverse normal matrix times residual sum of squares divided by n_points - 2.",
+    "R_squared": 0.9944561518182742
+  },
+  "matched_threshold_fit": {
+    "source": "thresholds.csv",
+    "selection": "Bracket midpoints for just the four sizes in the response fit.",
+    "N": [
+      9737,
+      16517,
+      28937,
+      55697
+    ],
+    "n_points": 4,
+    "N_range": [
+      9737,
+      55697
+    ],
+    "B_nT_range": [
+      1.02908,
+      10.3646
+    ],
+    "model": "ln(B_minus / 1 nT) = intercept - alpha * ln(N / 10000)",
+    "method": "Ordinary least squares in natural log coordinates.",
+    "weighting": "Equal weight for each graph size.",
+    "parameter_order": [
+      "intercept",
+      "alpha"
+    ],
+    "intercept": 2.3619232959982304,
+    "intercept_se": 0.06570561410498003,
+    "field_at_N10000_nT": 10.611340587865925,
+    "alpha": 1.3488654222567664,
+    "alpha_se": 0.06314664935461464,
+    "covariance": [
+      [
+        0.004317227724912551,
+        0.003244857663319712
+      ],
+      [
+        0.003244857663319712,
+        0.003987499324714654
+      ]
+    ],
+    "covariance_method": "Inverse normal matrix times residual sum of squares divided by n_points - 2.",
+    "R_squared": 0.9956359077163557,
+    "R_N_at_positive_endpoint": [
+      {
+        "N": 9737,
+        "B_nT": 10.36455,
+        "R_N": 0.007873014295206,
+        "R_N_se": 0.0003132817107915
+      },
+      {
+        "N": 16517,
+        "B_nT": 5.9358,
+        "R_N": 0.0119037482821742,
+        "R_N_se": 0.0005256899497353
+      },
+      {
+        "N": 28937,
+        "B_nT": 2.48183,
+        "R_N": 0.0084419009640991,
+        "R_N_se": 0.0004145045108468
+      },
+      {
+        "N": 55697,
+        "B_nT": 1.02908,
+        "R_N": 0.0064499950234158,
+        "R_N_se": 0.0003301655760718
+      }
+    ]
+  },
+  "interpretation": "alpha_3D describes the size dependence of the magnitude of the fitted dimension shift. alpha_minus describes the first sign change of any boundary pair. The dimension shift at that field need not be constant across sizes.",
+  "inset": {
+    "file": "collapse_inset.csv",
+    "formula": "x = (a^2 * B_T / Phi0)^2 * N^(2 alpha)",
+    "exponents": {
+      "x_refit": 1.2814236088676,
+      "x_manuscript": 1.281,
+      "x_threshold": 1.340447239984288
+    },
+    "a_m": 1e-06,
+    "area_m2": 1e-12,
+    "Phi0_Wb": 2.0678338484619295e-15,
+    "flux_quantum": "h/(2e)",
+    "field_conversion": "B_T = 1e-9 * B_nT",
+    "normalization": "One physical wire-grid cell a^2 with perpendicular field. No 2 pi in x.",
+    "x_refit": "Original numerical response fit at full precision.",
+    "x_manuscript": "Reported manuscript exponent at the supplied three-decimal precision.",
+    "x_threshold": "Archived 3D analysis using the separate sign-threshold exponent."
+  }
+}

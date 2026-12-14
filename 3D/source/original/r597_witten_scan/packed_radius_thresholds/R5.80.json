@@ -1,0 +1,77 @@
+{
+  "radius": 5.8,
+  "vertices": 39557,
+  "boundary_sites": 34532,
+  "rho_cut": 4.7852936,
+  "positive_through_nT": 1.45739,
+  "negative_by_nT": 1.45744,
+  "witness_mu": 4.0,
+  "i_master": 4212,
+  "j_master": 21767,
+  "mass_zero_lambda_lower": 1.6121669349028098,
+  "details": {
+    "positive_through_nT": 1.45739,
+    "negative_by_nT": 1.45744,
+    "boundary_pair_root_nT": 1.4574187276138757,
+    "stable_eigenvalue_lower_through_interval": 4.0,
+    "witness": {
+      "i_master": 4212,
+      "j_master": 21767,
+      "rho_i": 4.825123676936115,
+      "rho_j": 5.699818655495253,
+      "inverse_value": -1.1277629206871149e-07,
+      "inverse_upper": -1.0568016289278489e-07
+    },
+    "proof": [
+      {
+        "lo": 0.0,
+        "hi": 0.728695,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.7050741620001217,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 0.728695,
+        "hi": 1.0930425,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.37870198381688336,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 1.0930425,
+        "hi": 1.27521625,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.19016112905380447,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 1.27521625,
+        "hi": 1.366303125,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.09265958445047898,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 1.366303125,
+        "hi": 1.4118465625,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.043512162272845226,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 1.4118465625,
+        "hi": 1.45739,
+        "n_bad": 1,
+        "weakest_weight_lower": -0.005740851977622644,
+        "passed": true,
+        "method": "bad_endpoint_inverse",
+        "min_margin": 5.69339190082297e-08
+      }
+    ]
+  }
+}

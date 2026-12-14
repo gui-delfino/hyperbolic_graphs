@@ -1,0 +1,85 @@
+{
+  "radius": 5.7,
+  "vertices": 33197,
+  "boundary_sites": 28772,
+  "rho_cut": 4.6937535,
+  "positive_through_nT": 2.08909,
+  "negative_by_nT": 2.08914,
+  "witness_mu": 4.0,
+  "i_master": 35433,
+  "j_master": 72050,
+  "mass_zero_lambda_lower": 1.6249098710069096,
+  "details": {
+    "positive_through_nT": 2.08909,
+    "negative_by_nT": 2.08914,
+    "boundary_pair_root_nT": 2.089114772126454,
+    "stable_eigenvalue_lower_through_interval": 4.0,
+    "witness": {
+      "i_master": 35433,
+      "j_master": 72050,
+      "rho_i": 4.7717798051704845,
+      "rho_j": 5.470198748936508,
+      "inverse_value": -1.064207409499339e-07,
+      "inverse_upper": -1.0033263902738423e-07
+    },
+    "proof": [
+      {
+        "lo": 0.0,
+        "hi": 1.044545,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.7056423618541442,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 1.044545,
+        "hi": 1.5668175,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.37981452400434756,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 1.5668175,
+        "hi": 1.82795375,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.19153810802206023,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 1.82795375,
+        "hi": 1.9585218750000002,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.09415597349278096,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 1.9585218750000002,
+        "hi": 2.0238059375,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.04506369716687802,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 2.0238059375,
+        "hi": 2.05644796875,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.020469188974689224,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 2.05644796875,
+        "hi": 2.08909,
+        "n_bad": 1,
+        "weakest_weight_lower": -0.004137714131553005,
+        "passed": true,
+        "method": "bad_endpoint_inverse",
+        "min_margin": 4.4051571407426304e-08
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "packed-hyperbolic"
+version = "1.0.0"
+description = "Packed {4,5} wire lattices and reproducible boundary-correlator plots"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.24", "scipy>=1.10", "matplotlib>=3.8"]
+
+[project.scripts]
+packed-hyperbolic = "packed_hyperbolic.__main__:main"
+
+[tool.setuptools]
+packages = ["packed_hyperbolic"]
+
+[tool.setuptools.package-data]
+packed_hyperbolic = ["data/*"]

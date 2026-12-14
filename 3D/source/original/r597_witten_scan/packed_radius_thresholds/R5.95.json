@@ -1,0 +1,77 @@
+{
+  "radius": 5.95,
+  "vertices": 52817,
+  "boundary_sites": 45960,
+  "rho_cut": 4.917665700000001,
+  "positive_through_nT": 1.06944,
+  "negative_by_nT": 1.06949,
+  "witness_mu": 4.0,
+  "i_master": 50968,
+  "j_master": 81367,
+  "mass_zero_lambda_lower": 1.5676350630811406,
+  "details": {
+    "positive_through_nT": 1.06944,
+    "negative_by_nT": 1.06949,
+    "boundary_pair_root_nT": 1.0694613307374965,
+    "stable_eigenvalue_lower_through_interval": 4.0,
+    "witness": {
+      "i_master": 50968,
+      "j_master": 81367,
+      "rho_i": 5.1296896087292625,
+      "rho_j": 5.838238540503532,
+      "inverse_value": -2.0719765326362615e-07,
+      "inverse_upper": -1.9540526494025882e-07
+    },
+    "proof": [
+      {
+        "lo": 0.0,
+        "hi": 0.53472,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.7052060711381836,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 0.53472,
+        "hi": 0.8020799999999999,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.37896023281584046,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 0.8020799999999999,
+        "hi": 0.9357599999999999,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.19048073403709395,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 0.9357599999999999,
+        "hi": 1.0026,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.09300688765190032,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 1.0026,
+        "hi": 1.03602,
+        "n_bad": 0,
+        "weakest_weight_lower": 0.04387225452812869,
+        "passed": true,
+        "method": "positive_bonds"
+      },
+      {
+        "lo": 1.03602,
+        "hi": 1.06944,
+        "n_bad": 1,
+        "weakest_weight_lower": -0.0053687942776121135,
+        "passed": true,
+        "method": "bad_endpoint_inverse",
+        "min_margin": 4.944157452592542e-08
+      }
+    ]
+  }
+}
