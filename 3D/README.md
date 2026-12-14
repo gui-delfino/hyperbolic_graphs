@@ -1,6 +1,8 @@
 # The {4,3,5} honeycomb in three dimensions
 
-All four devices use **one frozen wire order at $R=5.97$**. Both figures use the same graph, wire positions, boundary, source sample and zero-field fits at each shared size. The smaller devices close gaps in the parent array without permuting the remaining wires.
+The [layout manifest](metadata/layout_manifest.csv) covers **all 21 cutoffs** from $R=5.00$ to $R=5.97$, with 7,577 to 55,697 vertices. Like the 2D dataset, every cutoff has a square vertex-adjacency matrix, a rectangular wire-junction matrix, and a wire-order map. Each 3D cutoff also has a vertex-geometry file.
+
+All 21 devices use **one frozen wire order at $R=5.97$**. Smaller devices close gaps in the parent array without permuting the remaining wires. The table lists the four devices used in the magnetic-response figure. Both figure workflows use the same graph, wire positions, boundary, source sample and zero-field fits at each shared size.
 
 | Layout ID | $R$ | Vertices | Edges | Boundary | $\rho_-$ | Longest wire (µm) | Largest face (mm²) |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -13,7 +15,7 @@ All four devices use **one frozen wire order at $R=5.97$**. Both figures use the
 
 ## Reproduce the figures
 
-Extract the archive into the repository root. Run all commands from there with Python 3.9–3.12. The scripts use local inputs and require no network after installation.
+Run all commands from the repository root with Python 3.9–3.12. The scripts use local inputs and require no network after installation.
 
 ```sh
 python3 -m venv .venv
@@ -23,7 +25,7 @@ python 3D/scripts/validate.py
 python 3D/scripts/reproduce.py
 ```
 
-The two outputs are [the zero-field dimension](figures/witten_3d_no_field.pdf) and [the magnetic response with collapse inset](figures/max_abs_Rdelta_vs_B_with_collapse_inset_3D_updated.pdf). The plotter checks each marker and both ends of every error bar against the tables.
+The plotter writes the zero-field dimension and magnetic response PDFs to `reproduction/3D/`. The plotter checks each marker and both ends of every error bar against the tables.
 
 To rebuild the layouts, tables, and fits from the original run records, use the following commands. The extra validation option recomputes the 21 sign brackets.
 
@@ -35,7 +37,7 @@ python 3D/scripts/validate.py --recertify
 python 3D/scripts/reproduce.py
 ```
 
-The default inset uses the response refit at full precision. To compare with the original sign-change exponent, run `python 3D/scripts/reproduce.py --also-threshold`. The [companion figure](figures/max_abs_Rdelta_vs_B_3D_threshold.pdf) uses the same measurements with the threshold rescaling. The following commands reproduce the rounded manuscript exponent and archived conventions separately.
+The default inset uses the response refit at full precision. Run `python 3D/scripts/reproduce.py --also-threshold` to generate a companion PDF with the same measurements rescaled using the original sign-change exponent. The following commands reproduce the rounded manuscript exponent and archived conventions separately.
 
 ```sh
 python 3D/scripts/reproduce.py --inset manuscript --out rounded_exponent
@@ -44,7 +46,7 @@ python 3D/scripts/reproduce.py --inset threshold --include-h4 --out archived_con
 
 ## Load a device
 
-Each `layout_id` joins the CSVs, run configuration, metadata, matrices and layout files. Paths stored in the tables are relative to `3D/`.
+Each `layout_id` joins the metadata, matrices and layout files. The figure run configuration and checkpoints cover the four devices listed above. The [threshold table](data/thresholds.csv) covers all 21 devices. Paths stored in the manifest are relative to `3D/`.
 
 ```python
 from pathlib import Path
@@ -69,7 +71,7 @@ print(A.shape, J.shape, len(sources), len(targets))
 
 **Vertex graph.** `A_vertex` is symmetric binary uint8 CSR with a zero diagonal. Each intended junction contributes one undirected edge, stored twice. The hyperboloid coordinates `X` obey $X_0^2-\|\mathbf X\|^2=1$ and $\rho=\operatorname{arcosh}X_0$ in curvature-radius units. Local vertex and solver indices are zero-based and identical. `master_ids` and `solver_master_ids` map into `geometry_R6p22.npz`, a larger connectivity and coordinate cache with no wire positions.
 
-**Boundary.** `rho_cut` is the nominal ball radius $R$ and `rho_max` is the actual outermost radius. Keep the induced ball through $R$, grouping radii rounded to seven decimals into complete shells for the boundary selection. Take the outer shells whose total fraction is nearest 0.873. The midpoint between the last interior shell and first boundary shell is `rho_minus`, called `rho_outer` in the original `geometry.csv` and `rho_cut` in the original shell and threshold files. `boundary_ids` gives the exact ordered targets with $\rho\ge\rho_-$. `source_ids` gives 1,024 distinct angularly distributed boundary sources in jackknife order.
+**Boundary.** `rho_cut` is the nominal ball radius $R$ and `rho_max` is the actual outermost radius. Keep the induced ball through $R$, grouping radii rounded to seven decimals into complete shells for the boundary selection. Take the outer shells whose total fraction is nearest 0.873. The midpoint between the last interior shell and first boundary shell is `rho_minus`, called `rho_outer` in the original `geometry.csv` and `rho_cut` in the original shell and threshold files. `boundary_ids` gives the vertices with $\rho\ge\rho_-$. The four figure layouts preserve the exact target order and the 1,024 angularly distributed boundary sources in jackknife order. The other 17 layouts provide boundary vertices in local-ID order and have empty `source_ids` arrays.
 
 **Physical array.** `J_wire` is a rectangular binary uint8 CSR indexed by physical row and column slot. Each 1 represents one intended junction. For each vertex `parity` selects the row (0) or column (1) family and `slots` gives its index within that family. `position_um` is the slot times the 1 µm pitch. The longest wire is the largest span between first and last intended junctions, excluding external leads and padding. Each `plaquettes` entry gives four local IDs in order $(r_0,r_1,c_0,c_1)$. Their physical positions give signed projected area $(r_1-r_0)(c_1-c_0)$ in µm². The reported area is the largest absolute value over elementary square faces.
 

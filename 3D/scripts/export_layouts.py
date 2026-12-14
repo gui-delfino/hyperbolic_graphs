@@ -1,4 +1,4 @@
-"""Rebuild the four compact {4,3,5} arrays."""
+"""Rebuild the 21 compact {4,3,5} arrays from the frozen parent."""
 import csv
 import hashlib
 import json
@@ -21,6 +21,10 @@ MASTER = ORIGINAL / "correlator_radius_search" / "geometry_R6p22.npz"
 
 sys.path.insert(0, str(ORIGINAL))
 from correlator_radius_search.project import project
+
+
+THRESHOLDS = ROOT / "data" / "thresholds.csv"
+SHELLS = SCAN / "shells.csv"
 
 
 def digest(values):
@@ -85,32 +89,40 @@ def export_case(meta, master, parent, samples):
     layout_id = f"h435_N{n}"
     graph_id = f"h435_R{radius:.2f}".replace(".", "p")
     run = {k[len(f"N{n}_"):]: samples[k] for k in samples.files if k.startswith(f"N{n}_")}
+    saved_scan = bool(run)
     ids, u, v, faces = induced_ball(master, radius)
     xyz = master["X"][ids]
     rho = np.arccosh(np.maximum(xyz[:, 0], 1))
     parity = master["parity"][ids]
-    boundary, sources = run["boundary_local"], run["source_local"]
     rho_minus = boundary_cut(rho)
+    if saved_scan:
+        boundary, sources = run["boundary_local"], run["source_local"]
+    else:
+        boundary = np.flatnonzero(rho >= rho_minus)
+        sources = np.empty(0, dtype=np.int64)
     assert len(ids) == n and len(u) == int(meta["edges"])
     assert np.all(parity[u] == 0) and np.all(parity[v] == 1)
     assert np.isclose(rho_minus, float(meta["rho_outer"]), rtol=0, atol=1e-12)
     assert len(boundary) == int(meta["boundary_vertices"])
-    assert len(np.unique(sources)) == len(sources) == int(meta["sources"])
+    assert len(np.unique(sources)) == len(sources)
     assert np.isin(sources, boundary).all()
     np.testing.assert_array_equal(np.flatnonzero(rho >= rho_minus), np.sort(boundary))
-    for key, array in (("master_ids", ids), ("X", xyz), ("parity", parity),
-                       ("edge_u", u), ("edge_v", v)):
-        np.testing.assert_array_equal(array, run[key])
-    for key, array in (("target_sha256", boundary), ("source_sha256", sources)):
-        assert digest(array) == meta[key]
+    if saved_scan:
+        for key, array in (("master_ids", ids), ("X", xyz), ("parity", parity),
+                           ("edge_u", u), ("edge_v", v)):
+            np.testing.assert_array_equal(array, run[key])
+        assert len(sources) == int(meta["sources"])
+        for key, array in (("target_sha256", boundary), ("source_sha256", sources)):
+            assert digest(array) == meta[key]
 
     # Keep the simulation's original edge order in a separate array. CSR sorting
     # can change the order in storage, particularly in the physical junction grid.
     half = sparse.csr_matrix((np.ones(len(u), np.uint8), (u, v)), shape=(n, n))
     adjacency = (half + half.T).tocsr()
     slots, rows, cols = compact_wires(parent, ids, parity)
-    np.testing.assert_array_equal(slots*pitch, run["slots_um"])
-    assert digest(slots) == meta["packed_slots_sha256"]
+    if saved_scan:
+        np.testing.assert_array_equal(slots*pitch, run["slots_um"])
+        assert digest(slots) == meta["packed_slots_sha256"]
     if n == 9737:
         packed = SCAN / "packed_9737_comparison" / "packed_R5p10_layout.npz"
         with np.load(packed) as previous:
@@ -123,8 +135,10 @@ def export_case(meta, master, parent, samples):
     # retain the original saved values for exact solver replay across platforms.
     cx = dict(edge_u=u, edge_v=v, n=n, A=adjacency, deg=np.diff(adjacency.indptr))
     recomputed, err = project(cx, slots)
-    phase = run["phase_per_nT"]
-    np.testing.assert_allclose(recomputed, phase, atol=max(1e-11, err), rtol=0)
+    phase = recomputed
+    if saved_scan:
+        phase = run["phase_per_nT"]
+        np.testing.assert_allclose(recomputed, phase, atol=max(1e-11, err), rtol=0)
     assert len(phase) == len(u)
     junctions = sparse.csr_matrix((np.ones(len(u), np.uint8), (slots[u], slots[v])),
                                   shape=(len(rows), len(cols)))
@@ -135,8 +149,9 @@ def export_case(meta, master, parent, samples):
     first, last = junction_limits(slots, u, v)
     r0, r1, c0, c1 = slots[faces].T
     areas = (r1 - r0) * (c1 - c0) * pitch**2
-    assert len(faces) == int(meta["graph_plaquettes"])
-    assert np.max(np.abs(areas)) == float(meta["abs_area_max_um2"])
+    if saved_scan:
+        assert len(faces) == int(meta["graph_plaquettes"])
+        assert np.max(np.abs(areas)) == float(meta["abs_area_max_um2"])
     # The saved directed edge phases must yield the flux of each physical loop.
     oriented = sparse.csr_matrix((phase, (u, v)), shape=(n, n))
     i, j, k, ell = faces.T
@@ -165,16 +180,18 @@ def export_case(meta, master, parent, samples):
         pitch_um=pitch, longest_wire_um=float(np.max(last-first))*pitch,
         largest_plaquette_um2=float(np.max(abs(areas))),
         largest_plaquette_mm2=float(np.max(abs(areas)))/1e6,
-        field_direction=meta["field_direction"], source_sha256=digest(sources),
+        field_direction=meta["field_direction"], source_sha256=digest(sources) if saved_scan else "",
         boundary_sha256=digest(boundary), slots_sha256=digest(slots),
-        included_zero_field_figure=zero_figure, included_magnetic_figure=True,
-        source_run=(RUN / "scan.py").relative_to(ROOT).as_posix(),
-        zero_field_run=f"source/original/r597_witten_scan/field_collapse_3d/fits/R{radius:.2f}_B0.00000.npz",
-        source_configuration="source/run_config.json", parent_layout=PARENT.relative_to(ROOT).as_posix(),
+        included_zero_field_figure=zero_figure, included_magnetic_figure=saved_scan,
+        source_run=(RUN / "scan.py" if saved_scan else SCAN / "packed_radius_thresholds/thresholds.py").relative_to(ROOT).as_posix(),
+        zero_field_run=(f"source/original/r597_witten_scan/field_collapse_3d/fits/R{radius:.2f}_B0.00000.npz"
+                        if saved_scan else ""),
+        source_configuration="source/run_config.json" if saved_scan else "data/thresholds.csv",
+        parent_layout=PARENT.relative_to(ROOT).as_posix(),
         parent_layout_id="h435_N55697", parent_radius=float(parent["endpoint"]),
         parent_sha256=PARENT_SHA256,
         slot_policy="parent" if n == 55697 else "stable_rank_per_family",
-        phase_origin="saved and independently recomputed",
+        phase_origin="saved and independently recomputed" if saved_scan else "projected after compacting the frozen parent",
         max_abs_phase_rad_per_nT=float(np.max(abs(phase))),
         adjacency=a_path, junctions=j_path, vertices=vertex_path, wire_order=wire_path,
     )
@@ -188,9 +205,23 @@ def main():
         master = {k: archive[k] for k in archive.files}
     with (RUN / "geometry.csv").open(newline="") as stream, np.load(PARENT) as parent, \
             np.load(RUN / "layouts_and_samples.npz") as samples:
-        configs = list(csv.DictReader(stream))
-        records = [export_case(meta, master, parent, samples) for meta in configs]
-    assert sorted(r["N"] for r in records) == [9737, 16517, 28937, 55697]
+        figure_configs = {float(meta["R"]): meta for meta in csv.DictReader(stream)}
+        with SHELLS.open(newline="") as shell_stream, THRESHOLDS.open(newline="") as thresholds:
+            shells = {float(row["R"]): row for row in csv.DictReader(shell_stream)}
+            records = []
+            for row in csv.DictReader(thresholds):
+                radius = float(row["R"])
+                shell = shells[radius]
+                assert int(row["N"]) == int(shell["n_vertices"])
+                assert int(row["boundary_vertices"]) == int(shell["n_targets"])
+                meta = figure_configs.get(radius, dict(
+                    R=radius, N=row["N"], pitch_um=1,
+                    edges=shell["n_edges"], boundary_vertices=shell["n_targets"],
+                    rho_outer=shell["rho_cut"],
+                    field_direction="+z (normal to planar physical wires)",
+                ))
+                records.append(export_case(meta, master, parent, samples))
+    assert len({r["N"] for r in records}) == len(records) == 21
     largest = max(records, key=lambda rec: rec["N"])
     data = {
         "layouts": records,
@@ -200,7 +231,7 @@ def main():
             "X": "Hyperboloid (X0, X1, X2, X3), X0^2 - |Xspatial|^2 = 1. Radii are in curvature units.",
             "rho_cut": "Nominal graph radius R. The outermost retained vertex is at rho_max.",
             "rho_minus": "Midpoint cut for the target shell population nearest 87.3%. Named rho_outer in the original geometry.csv.",
-            "boundary_ids": "Ordered boundary targets with rho >= rho_minus. source_ids are in source jackknife order.",
+            "boundary_ids": "Boundary vertices with rho >= rho_minus. For figure scans, target and source arrays preserve the saved run order. The other 17 exports list boundary vertices in local-ID order and have empty source arrays.",
             "adjacency": "Symmetric uint8 CSR. Each undirected honeycomb edge appears twice, so edge_count = nnz / 2.",
             "junctions": "uint8 CSR indexed by row slot and column slot. A 1 is an intended junction. Each edge appears once.",
             "packing": "All devices use the R=5.97 parent. Restrict the graph and rank surviving slots within each family, then freeze and project to Coulomb gauge. The ordering is preserved.",

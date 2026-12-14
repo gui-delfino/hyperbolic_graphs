@@ -6,5 +6,5 @@ build/
 dist/
 *.egg-info/
 
-# Default output from scripts/simulate.py
+# Generated reproduction outputs
 /reproduction/

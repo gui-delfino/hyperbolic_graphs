@@ -116,7 +116,7 @@ def magnetic(out, mode, filename=MAGNETIC_FIGURE):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, default=ROOT / "figures")
+    parser.add_argument("--out", type=Path, default=ROOT.parent / "reproduction" / "3D")
     parser.add_argument("--inset", choices=["refit", "manuscript", "threshold"], default="refit")
     parser.add_argument("--also-threshold", action="store_true",
                         help="Save a separate comparison PDF with the original threshold exponent.")

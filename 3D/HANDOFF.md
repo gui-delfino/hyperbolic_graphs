@@ -1,6 +1,6 @@
 # 3D handoff
 
-Extract `hyperbolic_graphs_3D.zip` into the repository root. The [README](README.md) covers installation, array formats and solver replay.
+Mehmet Dede generated the 3D numerical data. The [README](README.md) covers installation, array formats and solver replay.
 
 ## What is shared
 
@@ -28,11 +28,11 @@ The checks cover all four graph and wire matrices, mappings, projected loop flux
 
 ## Outputs and manuscript differences
 
-All regenerated figures label size as $N$. Original PDFs inside `source/original/` retain their historical notation.
+All regenerated figures label size as $N$.
 
-- `figures/witten_3d_no_field.pdf` shows the continuum and leading lattice correction. The earlier `witten_zero_field.pdf` also shows the isotropic fourth-order spatial reference. Use `--include-h4` to display it.
-- `figures/max_abs_Rdelta_vs_B_with_collapse_inset_3D_updated.pdf` uses the 51-point response refit, $\alpha_{\mathrm{3D}}=1.281424\pm0.008350$. This agrees at printed precision with $1.281\pm0.008$. The older `max_abs_Rdelta_vs_B_with_collapse_inset_3D.pdf` used the 21-size sign-threshold slope $1.340447\pm0.022961$. Use `--inset threshold` for that choice.
-- `figures/max_abs_Rdelta_vs_B_3D_threshold.pdf` shows the same magnetic data with the earlier threshold scaling. The insets label the response exponent $\alpha_{\mathrm{3D}}$ and the sign-change exponent $\alpha_-$. Even on the same four devices the threshold fit gives $1.349\pm0.063$. See the [endpoint comparison](README.md#field-endpoints-and-collapse).
+- The zero-field plot shows the continuum and leading lattice correction. The earlier `witten_zero_field.pdf` also shows the isotropic fourth-order spatial reference. Use `--include-h4` to display it.
+- The magnetic-response inset uses the 51-point response refit, $\alpha_{\mathrm{3D}}=1.281424\pm0.008350$. This agrees at printed precision with $1.281\pm0.008$. The older `max_abs_Rdelta_vs_B_with_collapse_inset_3D.pdf` used the 21-size sign-threshold slope $1.340447\pm0.022961$. Use `--inset threshold` for that choice.
+- The companion threshold plot shows the same magnetic data with the earlier threshold scaling. The insets label the response exponent $\alpha_{\mathrm{3D}}$ and the sign-change exponent $\alpha_-$. Even on the same four devices the threshold fit gives $1.349\pm0.063$. See the [endpoint comparison](README.md#field-endpoints-and-collapse).
 - At 55,697 sites, $R=5.97$, $\rho_-=4.9176657$ and the maximum area of 1.052590 mm² agree with the manuscript after rounding. The longest first-to-last junction span is **27,898 µm**, 898 µm above 27,000 µm. At two significant figures it is $2.8\times10^4$ µm.
 
 ## Provenance and limits

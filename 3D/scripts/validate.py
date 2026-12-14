@@ -12,7 +12,7 @@ from scipy.constants import h, e
 from threadpoolctl import threadpool_limits
 
 from fit_collapse import fit_response, fit_thresholds
-from export_layouts import PARENT, PARENT_SHA256, verify_parent
+from export_layouts import PARENT, PARENT_SHA256, induced_ball, verify_parent
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -41,8 +41,13 @@ def validate_layout(rec, parent, archive, master):
     assert rec["layout_id"] == f"h435_N{n}" and rec["parent_radius"] == 5.97
     assert ROOT / rec["parent_layout"] == PARENT and rec["parent_layout_id"] == "h435_N55697"
     assert rec["parent_sha256"] == PARENT_SHA256
-    for key in ("source_run", "source_configuration", "zero_field_run"):
+    scanned = rec["included_magnetic_figure"]
+    for key in ("source_run", "source_configuration"):
         assert (ROOT / rec[key]).is_file()
+    if scanned:
+        assert (ROOT / rec["zero_field_run"]).is_file()
+    else:
+        assert rec["zero_field_run"] == "" and rec["source_sha256"] == ""
     a = sparse.load_npz(ROOT / rec["adjacency"])
     j = sparse.load_npz(ROOT / rec["junctions"])
     for matrix in (a, j):
@@ -63,15 +68,19 @@ def validate_layout(rec, parent, archive, master):
         close(rho.max(), rec["rho_max"])
         equal(np.sort(bd), np.flatnonzero(rho >= rec["rho_minus"]))
         assert len(bd) == rec["boundary_count"] and np.isin(src, bd).all()
-        assert len(np.unique(src)) == len(src) == rec["n_sources"] == 1024
+        assert len(np.unique(src)) == len(src) == rec["n_sources"] == (1024 if scanned else 0)
         slots = wire["slots"]
-        for key, values in (("master_ids",ids), ("X",vertices["X"]), ("source_local",src),
-                            ("boundary_local",bd), ("slots_um",slots*rec["pitch_um"]), ("parity",wire["parity"]),
-                            ("edge_u",wire["edge_u"]), ("edge_v",wire["edge_v"]),
-                            ("phase_per_nT",wire["phase_per_nT"])):
-            equal(values, archive[f"N{n}_{key}"])
+        if scanned:
+            for key, values in (("master_ids",ids), ("X",vertices["X"]), ("source_local",src),
+                                ("boundary_local",bd), ("slots_um",slots*rec["pitch_um"]), ("parity",wire["parity"]),
+                                ("edge_u",wire["edge_u"]), ("edge_v",wire["edge_v"]),
+                                ("phase_per_nT",wire["phase_per_nT"])):
+                equal(values, archive[f"N{n}_{key}"])
+            assert digest(src) == rec["source_sha256"]
+        else:
+            equal(bd, np.flatnonzero(rho >= rec["rho_minus"]))
         assert digest(slots) == rec["slots_sha256"]
-        assert digest(src) == rec["source_sha256"] and digest(bd) == rec["boundary_sha256"]
+        assert digest(bd) == rec["boundary_sha256"]
         # Independently filter the ordered parent list. No child may reorder wires.
         for family, key in enumerate(("row_slot_to_vertex","col_slot_to_vertex")):
             order = wire[key]
@@ -90,6 +99,12 @@ def validate_layout(rec, parent, archive, master):
             close(wire["last_junction_um"][lines], block.indices[block.indptr[1:]-1]*rec["pitch_um"])
         close(np.max(wire["last_junction_um"]-wire["first_junction_um"]), rec["longest_wire_um"])
         f = wire["plaquettes"]
+        expected_ids, expected_u, expected_v, expected_faces = induced_ball(master, rec["rho_cut"])
+        equal(ids, expected_ids)
+        equal(wire["parity"], master["parity"][ids])
+        equal(u, expected_u)
+        equal(v, expected_v)
+        equal(f, expected_faces)
         assert len(f) == rec["n_plaquettes"]
         r0, r1, c0, c1 = wire["position_um"][f].T
         area = (r0-r1)*(c0-c1)
@@ -228,8 +243,14 @@ def main(recertify):
     pd.testing.assert_frame_equal(manifest, pd.DataFrame(metadata["layouts"]), check_dtype=False)
     config = json.loads((ROOT / "source/run_config.json").read_text())
     layouts = {r["layout_id"]:r for r in metadata["layouts"]}
-    assert sorted(r["N"] for r in layouts.values())==SIZES
-    assert set(r["layout_id"] for r in config["magnetic"]) == set(layouts)
+    brackets = read(DATA / "thresholds.csv").set_index("N")
+    assert sorted(r["N"] for r in layouts.values()) == sorted(brackets.index) and len(layouts) == 21
+    for r in layouts.values():
+        bracket = brackets.loc[r["N"]]
+        assert r["rho_cut"] == bracket.R and r["boundary_count"] == bracket.boundary_vertices
+    scanned = {r["layout_id"]: r for r in layouts.values() if r["included_magnetic_figure"]}
+    assert sorted(r["N"] for r in scanned.values()) == SIZES
+    assert set(r["layout_id"] for r in config["magnetic"]) == set(scanned)
     assert set(config["zero_field"]["device_layouts"]) == {"h435_N9737","h435_N55697"}
     assert ROOT/config["parent_layout"] == PARENT and config["parent_radius"] == 5.97
     verify_parent()
