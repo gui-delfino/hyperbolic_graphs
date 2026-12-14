@@ -2,6 +2,17 @@
 
 This directory contains sparse matrices for 2D layouts from the packed {4,5} hyperbolic graph family. Every exported matrix is a SciPy CSR `.npz` file with `uint8` entries. The lattice pitch is $1\,\mu\mathrm{m}$.
 
+## Layouts used in the magnetic-response figure
+
+| Layout ID | $R$ | Vertices | Edges | Boundary | $\rho_-$ | Longest wire (µm) | Largest face (mm²) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `N10001_R8p515` | 8.515 | 10,001 | 15,605 | 6,175 | 7.5455501 | 3,335 | 0.006660 |
+| `N54986_R10p2271165567` | 10.2271165567 | 54,986 | 85,865 | 33,975 | 9.2682872 | 24,886 | 0.049772 |
+| `N99981_R10p8172677369` | 10.8172677369 | 99,981 | 156,155 | 61,780 | 9.8544172 | 44,451 | 0.088902 |
+| `N140011_R11p1546` | 11.1546 | 140,011 | 218,465 | 86,545 | 10.1954615 | 64,373 | 0.114794 |
+
+The layout IDs are the shared suffixes of the matrix and wire-order filenames. Edges are counted once per junction. The longest wire is measured between its first and last intended junctions. The largest face is the maximum physical area of an elementary square in the packed wire layout. The [layout manifest](metadata/layout_manifest.csv) lists the full set of exported cutoffs.
+
 ## Two different matrices
 
 The files contain two matrix types. They describe the same layout but are not interchangeable.
