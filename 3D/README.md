@@ -37,13 +37,6 @@ python 3D/scripts/validate.py --recertify
 python 3D/scripts/reproduce.py
 ```
 
-The default inset uses the response refit at full precision. Run `python 3D/scripts/reproduce.py --also-threshold` to generate a companion PDF with the same measurements rescaled using the original sign-change exponent. The following commands reproduce the rounded manuscript exponent and archived conventions separately.
-
-```sh
-python 3D/scripts/reproduce.py --inset manuscript --out rounded_exponent
-python 3D/scripts/reproduce.py --inset threshold --include-h4 --out archived_conventions
-```
-
 ## Load a device
 
 Each `layout_id` joins the metadata, matrices and layout files. The figure run configuration and checkpoints cover the four devices listed above. The [threshold table](data/thresholds.csv) covers all 21 devices. Paths stored in the manifest are relative to `3D/`.
@@ -117,32 +110,25 @@ Each `jackknife_file` includes `mu`, `Delta`, `min_G` and a `replicates` array o
 | `magnetic_scaling_by_mass.csv` | 1,815 fits with baselines, shifts, errors, sampled minima and replicate paths. All masses enter each maximum. |
 | `magnetic_max_relative_shift.csv` | 55 size–field rows. `included_in_figure` selects 51 positive fields for the log axes. |
 | `thresholds.csv` | 21 all-boundary sign brackets and negative witness pairs in master IDs. |
-| `collapse_fit.json` and `collapse_inset.csv` | Both fits, uncertainties, covariance, point selection and three choices of inset coordinate. |
+| `collapse_fit.json` and `collapse_inset.csv` | Fit parameters, uncertainties, point selection and inset coordinates. |
 
 **Reference curves.** Write $h^2=1/\sqrt{5}$ for the lattice spacing parameter, $t=\mu/(8h^2)$ and $X=\Delta(\Delta-2)$. Use $\Delta=1+\sqrt{1+X}$. The continuum has $X=t$. The lattice correction solves $t=X+h^2X(X+2)/5$. The optional isotropic spatial correction adds $h^4(2X^3+20X^2+27X)/105$ to the right side. All three are implemented in `export_tables.py`. This extra reference curve leaves the Gaussian model unchanged.
 
-### Field endpoints and collapse
+### Magnetic-response collapse
 
-Each series stops at the certified positive endpoint. The interval check covers every boundary pair and all $0\le\mu\le4$ from zero field through that endpoint. At the upper endpoint a specific pair is strictly negative at $\mu=4$ while the Hessian is still positive definite. The dimension fits also check the minimum of their sampled correlators directly.
+We fit the 51 positive-field points shown in the figure to
+$R_N(\mathcal B)=C b^2(N/10000)^{2\alpha_{\mathrm{3D}}}$, where
+$b=\mathcal B/(1\,\mathrm{nT})$. The fit weights each point by
+$1/\mathrm{SE}(R_N)^2$ and gives **$\alpha_{\mathrm{3D}}=1.281\pm0.008$**.
+The quoted one-standard-error uncertainty uses the reduced chi-squared
+to rescale the fit covariance. The fit uses pointwise jackknife errors
+and omits correlations between fields that share the same sources.
 
-| $N$ | Last positive point (nT) | Negative pair by (nT) | $R_N$ at last point |
-|---:|---:|---:|---:|
-| 9,737 | 10.36455 | 10.36460 | 0.787% |
-| 16,517 | 5.93580 | 5.93585 | 1.190% |
-| 28,937 | 2.48183 | 2.48188 | 0.844% |
-| 55,697 | 1.02908 | 1.02913 | 0.645% |
-
-**Why two exponents?** The first sign change depends on a single boundary pair. The fitted dimension reflects millions of ordered pairs. If the response were exactly quadratic and every device lost positivity at the same value of $R_N$, then substituting $\mathcal B_-\propto N^{-\alpha_-}$ into the response law would give
-
-$$
-R_N(\mathcal B_-)\propto N^{2(\alpha_{\mathrm{3D}}-\alpha_-)}.
-$$
-
-A constant endpoint response would then require equal exponents. The table shows that the response near the threshold varies by device. Repeating the threshold regression on just the same four sizes gives $\alpha_-=1.349\pm0.063$, close to the 21-size result. These finite-size fits measure different quantities and do not establish distinct asymptotic exponents.
-
-The default fit of $R_N(\mathcal B)=C b^2(N/10000)^{2\alpha_{\mathrm{3D}}}$ uses all 51 displayed responses, minimizing squared residuals on the original response scale with weights $1/\mathrm{SE}(R_N)^2$. The result is **$\alpha_{\mathrm{3D}}=1.28142\pm0.00835$**. The inverse weighted normal matrix is scaled by $\chi^2/49$. This model-based uncertainty omits correlations between fields sharing sources. The separate archived threshold fit regresses log bracket midpoint against log size at 21 radii with equal weights, giving $\alpha_-=1.34045\pm0.02296$.
-
-The response inset shows $R_N(\mathcal B)$ against $x=(a^2\mathcal B/\Phi_0)^2 N^{2\alpha_{\mathrm{3D}}}$ with $a=10^{-6}\,\mathrm m$ and $\mathcal B=10^{-9}b\,\mathrm T$. This uses one common grid cell. The factor $2\pi$ enters only the physical phase. `x_refit` uses the full response estimate, `x_manuscript` uses 1.281 and `x_threshold` uses the archived sign exponent.
+The inset plots $R_N(\mathcal B)$ against
+$(a^2\mathcal B/\Phi_0)^2 N^{2\alpha_{\mathrm{3D}}}$ with
+$a=1\,\mu\mathrm{m}$, the same physical wire pitch used in 2D.
+The published inset coordinates are in the `x_refit` column of
+`collapse_inset.csv`.
 
 ## Replay the original solver
 
