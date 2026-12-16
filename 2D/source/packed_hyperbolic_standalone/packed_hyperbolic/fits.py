@@ -3,6 +3,7 @@
 import csv
 import itertools
 import json
+import hashlib
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -11,14 +12,21 @@ import numpy as np
 from . import _numerics as kernels
 from .layout import DATA, REFERENCE_RADIUS, compactify
 
-RADII = {10001:8.515, 140011:REFERENCE_RADIUS}
+RADII = {10001:8.515, 54986:10.2271165567,
+         99981:10.8172677369, 140011:REFERENCE_RADIUS}
+# Intermediate runs were not included in the original public archive. These
+# explicit replacement grids stay below the nonnegative-bond field bound.
+REPLAY_FIELDS = {
+    54986: [0., .5, 1., 1.5, 2., 3., 4., 5., 6., 8., 10., 12., 14.],
+    99981: [0., .5, 1., 1.5, 2., 3., 4., 5., 6., 7., 8.],
+}
 TEMPLATE_MASSES = np.arange(1,12)/np.sqrt(8.)
 MASSES = np.unique(np.r_[[0.,.25,.5,1.,2.25,4.],TEMPLATE_MASSES])
 
 
 def write_rows(path, rows):
     with Path(path).open("w",newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -29,17 +37,34 @@ def recompute(size, output, n_sources=512, first_fields=None):
     layout = compactify(RADII[size])
     if layout.vertices != size:
         raise ArithmeticError("The reference graph has an unexpected vertex count")
-    with (DATA/f"shift_N{size}.csv").open(newline="") as file:
-        field = np.array([float(row["B_nT"]) for row in csv.DictReader(file)])
+    table = DATA/f"shift_N{size}.csv"
+    if table.exists():
+        with table.open(newline="") as file:
+            field = np.array([float(row["B_nT"]) for row in csv.DictReader(file)])
+    else:
+        field = np.array(REPLAY_FIELDS[size], dtype=float)
     if first_fields is not None:
         field = field[:first_fields]
-    with (DATA/"thresholds.csv").open(newline="") as file:
-        bound = next(float(row["all_pairs_positive_through_nT"]) for row in csv.DictReader(file)
-                     if int(row["vertices"]) == size)
-    if field.max()>bound:
-        raise ArithmeticError("A requested field is past the certified positive range")
     edges = layout.edges
-    phase,_ = kernels.coulomb_phases(edges,layout.faces,layout.slot_um,layout.family==0,layout.radius)
+    phase,phase_info = kernels.coulomb_phases(
+        edges,layout.faces,layout.slot_um,layout.family==0,layout.radius)
+    with (DATA/"thresholds.csv").open(newline="") as file:
+        certificate = next((row for row in csv.DictReader(file)
+                            if int(row["vertices"]) == size), None)
+    if certificate is not None:
+        bound = float(certificate["all_pairs_positive_through_nT"])
+        bound_method = "archived all-pairs positivity certificate"
+    else:
+        # Positive cosine weights and exterior Dirichlet pinning give an
+        # irreducible positive-definite M-matrix, hence a positive inverse.
+        # Reserve a strict margin and include the computed phase error bound.
+        peak = np.max(np.abs(phase))+phase_info["edge_phase_error_bound_rad"]
+        bound = .99*np.pi/(2*peak)
+        bound_method = "strictly positive cosine weights with Dirichlet pinning"
+    if field.max()>bound:
+        raise ArithmeticError(
+            f"Requested field {field.max():g} nT exceeds the positive range "
+            f"{bound:g} nT ({bound_method})")
     pin = 5.-np.bincount(edges.ravel(),minlength=size)
     rho,theta,boundary = layout.rho,layout.theta,layout.boundary()
     sources,_ = kernels.plan_witten_sample(boundary,theta,n_sources)
@@ -102,5 +127,9 @@ def recompute(size, output, n_sources=512, first_fields=None):
     write_rows(output/f"shift_N{size}.csv",shift)
     write_rows(output/f"fits_N{size}.csv",by_mass)
     info = dict(radius=layout.radius, vertices=size, sources=len(sources), boundary=len(boundary),
-                field_nT=field.tolist(), masses=MASSES.tolist(), positive_through_nT=bound)
+                source_seed=20261206, source_vertex_ids=sources.tolist(),
+                field_nT=field.tolist(), masses=MASSES.tolist(), positive_through_nT=bound,
+                positivity_method=bound_method, phase_diagnostics=phase_info,
+                reference_graph_sha256=hashlib.sha256((DATA/"reference_graph.npz").read_bytes()).hexdigest(),
+                provenance="fresh solver replay; not recovered original intermediate-run data")
     (output/f"fit_metadata_N{size}.json").write_text(json.dumps(info,indent=2)+"\n")

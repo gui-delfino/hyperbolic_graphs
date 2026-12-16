@@ -13,6 +13,102 @@ This directory contains sparse matrices for 2D layouts from the packed {4,5} hyp
 
 The layout IDs are the shared suffixes of the matrix and wire-order filenames. Edges are counted once per junction. The longest wire is measured between its first and last intended junctions. The largest face is the maximum physical area of an elementary square in the packed wire layout. The [layout manifest](metadata/layout_manifest.csv) lists the full set of exported cutoffs.
 
+## Reproducing the four-size magnetic-response figure
+
+From the repository root:
+
+```sh
+python3 -m pip install -r 2D/source/packed_hyperbolic_standalone/requirements.txt
+python3 2D/scripts/reproduce.py
+python3 2D/scripts/validate.py
+python3 -m unittest discover -s 2D/tests -v
+```
+
+The plotting command uses **all four sizes** in the table above and generates
+`2D/figures/R_delta_vs_B.pdf` and `.png`, including the dimensionless collapse
+inset. The original package command also generates the corrected figure:
+
+```sh
+cd 2D/source/packed_hyperbolic_standalone
+python3 -m packed_hyperbolic plots --output figures
+```
+
+No magnetic-response curve is silently omitted if its input is missing.
+The zero-field comparison remains a two-size comparison; the magnetic-response
+figure is a distinct four-size comparison.
+
+### Numerical inputs and provenance
+
+| Vertices | Response table under `source/packed_hyperbolic_standalone/packed_hyperbolic/data/` | Provenance |
+| ---: | --- | --- |
+| 10,001 | `shift_N10001.csv` | Original archived table |
+| 54,986 | `shift_N54986.csv` | Fresh solver replay, 17 masses and 512 sources |
+| 99,981 | `shift_N99981.csv` | Fresh solver replay, 17 masses and 512 sources |
+| 140,011 | `shift_N140011.csv` | Original archived table |
+
+The intermediate sizes are exact radial prefixes of the bundled reference
+graph, with the corresponding compactified wire layouts. They are **not**
+relabelled versions of the older 50,046- or 59,736-vertex datasets.
+The original intermediate-run tables were stored in temporary directories
+and were not in the public archive. The replacement runs use explicitly
+documented conservative field grids; they do not recover every original
+near-crossover point or reproduce the old figure byte for byte.
+
+The observable is
+`R_N(B) = max_m |[Delta_N(m^2,B)-Delta_N(m^2,0)]/Delta_N(m^2,0)|`,
+where the maximum is over the **17 sampled masses** in `[0,4]`, not a
+certified continuous-mass optimization. Positive outcome/Green-function
+values and sparse-factor positivity are checked during replay.
+
+- [data/magnetic_max_relative_shift.csv](data/magnetic_max_relative_shift.csv):
+  all four curves, with source-jackknife errors, maximizing sampled mass,
+  source count, mass count, and collapse coordinate.
+- [data/collapse_fit.json](data/collapse_fit.json): fitted exponent, prefactor,
+  covariance diagnostic, fit range, units, and SHA-256 input checksums.
+- [data/collapse_inset.csv](data/collapse_inset.csv): the plotted collapse rows.
+- [data/replays/](data/replays/): intermediate per-mass fits, zero-field fits,
+  response tables, and exact field/mass/source metadata.
+
+The current tables give `alpha = 1.239331 +/- 0.017520` (63 positive-field
+points), consistent with the manuscript's earlier `1.238 +/- 0.017`.
+The exponent is fitted from the tables on every reproduction, not hard-coded
+to the manuscript value. The figure rounds the new result to `1.239 +/- 0.018`.
+
+The inset abscissa is `(a^2 B / Phi0)^2 N^(2 alpha)`, with `a = 1 micrometre`,
+`B = B_nT * 1e-9 tesla`, and `Phi0 = h/(2e)` in webers. This uses the
+**pitch-squared reference area**, not the maximum physical plaquette area.
+Fitting uses weighted nonlinear least squares to
+`R_N = gamma (a^2 B/Phi0)^2 N^(2 alpha)`. Reported parameter errors come from
+the local fit covariance, enlarged by `max(1, chi-square/dof)`. They do not
+account for all correlations between fields sharing source samples and
+should not be interpreted as a full bootstrap confidence interval.
+
+### Replaying the intermediate solver runs
+
+Run from `2D/source/packed_hyperbolic_standalone/`:
+
+```sh
+python3 -m packed_hyperbolic recompute --system-size 54986 --output replay
+python3 -m packed_hyperbolic recompute --system-size 99981 --output replay
+```
+
+Each command uses the exact bundled layout, all nonself boundary targets,
+512 stratified boundary sources with seed `20261206`, and the 17-mass grid.
+The replay metadata records the source IDs, reference-graph checksum,
+phase diagnostics, and positive-field range. For these intermediate sizes,
+the range is conservatively limited to strictly positive cosine weights
+with exterior Dirichlet pinning. It is not an estimate of the actual
+sign-change crossover.
+
+The CLI also accepts `--sources` and `--first-fields` for diagnostics;
+reduced runs do not reproduce the archived full-sampling uncertainties.
+To plot a complete custom set, place all four `shift_N*.csv` files in one
+directory and pass `--results` to `2D/scripts/reproduce.py`.
+
+The replayed `N=10,001`, `B=0.5 nT` maximum shift agrees with the original
+archive within `1.4e-15` in absolute response, checking compatibility
+between the replay solver and the endpoint tables.
+
 ## Two different matrices
 
 The files contain two matrix types. They describe the same layout but are not interchangeable.

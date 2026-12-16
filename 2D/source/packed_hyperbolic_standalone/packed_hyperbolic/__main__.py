@@ -16,7 +16,7 @@ def main(argv=None):
     pack.add_argument("--radius",type=float,required=True)
     pack.add_argument("--output",type=Path,default=Path("packed_layout"))
     fit = sub.add_parser("recompute",help="rerun the boundary-correlator fits from the packed graph")
-    fit.add_argument("--system-size",choices=(10001,140011),type=int,required=True)
+    fit.add_argument("--system-size",choices=(10001,54986,99981,140011),type=int,required=True)
     fit.add_argument("--sources",type=int,default=512)
     fit.add_argument("--first-fields",type=int,help="include only the first N fields for a quick run")
     fit.add_argument("--output",type=Path,default=Path("recomputed"))

@@ -13,6 +13,8 @@ from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
 
 from ._numerics import witten_reference
 from .layout import DATA
+from .magnetic import (SIZES as MAGNETIC_SIZES, FLUX_PER_NT,
+                       response_table, fit_collapse, export_tables)
 
 SIZES = (10001,140011)
 COLORS = ("#008080","#444881")
@@ -65,38 +67,53 @@ def zero_field(results):
 
 
 def fractional_shift(results):
-    fig,ax = plt.subplots(figsize=(5.65,3.62))
-    fig.subplots_adjust(left=.177,right=.958,bottom=.183,top=.943)
-    last = table("thresholds.csv",results)
-    crossing = next(float(r["estimated_crossing_at_mass4_nT"]) for r in last if int(r["vertices"])==10001)
-    ax.axvspan(crossing,175,color="#c5c5c5",lw=0)
-    positive_fields = []
-    for index,size in enumerate(SIZES):
-        rows = [r for r in table(f"shift_N{size}.csv",results)
-                if float(r["B_nT"])>0 and float(r["max_abs_R_delta"])>0]
+    fit = fit_collapse(results)
+    alpha = fit["alpha"]
+    colors = ("#008080", "#c17b00", "#aa3e63", "#444881")
+    markers = ("o", "^", "v", "s")
+    fig,ax = plt.subplots(figsize=(7.45,4.8))
+    fig.subplots_adjust(left=.13,right=.985,bottom=.145,top=.975)
+    collapsed = []
+    fields = []
+    for index,size in enumerate(MAGNETIC_SIZES):
+        rows = response_table(size,results)[1:]
         x,y,e = np.array([[float(r[k]) for k in
                           ("B_nT","max_abs_R_delta","paired_source_jackknife_se")] for r in rows]).T
-        positive_fields.append(float(x.min()))
+        fields.extend(x)
         keep = [0]
         for j in range(1,len(x)-1):
             if np.log(x[j]/x[keep[-1]])>.11 and np.log(x[-1]/x[j])>.07:
                 keep.append(j)
         if len(x)>1:
             keep.append(len(x)-1)
-        ax.plot(x,y,color=COLORS[index],marker=MARKERS[index],lw=1.4,ms=3.5,markevery=keep,
-                label=LABELS[index])
+        ax.plot(x,y,color=colors[index],marker=markers[index],lw=1.4,ms=4.1,markevery=keep,
+                label=rf"$N={size:,}$".replace(",", "{,}"))
         # On a log axis, omit a lower cap if a low-source diagnostic crosses zero.
         available = np.array([j for j in keep if y[j]>e[j]],dtype=np.intp)
         ax.errorbar(x[available],y[available],yerr=e[available],fmt="none",
-                    color=COLORS[index],elinewidth=.8,capsize=2.)
-    ax.set(xscale="log",yscale="log",xlim=(.9*min(positive_fields),175),ylim=(1e-8,.014),
+                    color=colors[index],elinewidth=.8,capsize=2.)
+        collapsed.append(((FLUX_PER_NT*x)**2*size**(2*alpha),y))
+    ax.set(xscale="log",yscale="log",xlim=(.9*min(fields),1.115*max(fields)),ylim=(1e-8,.014),
            xticks=[.5,1,2,5,10,20,50,100,150],xlabel=r"$\mathcal{B}\,[\mathrm{nT}]$",
-           ylabel=r"$\underset{m^2}{\mathrm{max}}\,\left|R_\Delta(m^2,\mathcal{B})\right|$")
+           ylabel=r"$R_N(\mathcal{B})$")
     ax.xaxis.set_major_formatter(FuncFormatter(lambda x,_:f"{x:g}"))
     ax.xaxis.set_minor_locator(LogLocator(subs=(3,4,6,7,8,9)))
     ax.xaxis.set_minor_formatter(NullFormatter())
-    ax.legend(loc="lower right",frameon=False,fontsize=11,handlelength=2.1)
+    ax.legend(loc="upper left",frameon=False,fontsize=12,handlelength=1.4)
     axes_style(ax)
+    inset = ax.inset_axes([.625,.137,.355,.373],facecolor="white",zorder=5)
+    for index,(z,y) in enumerate(collapsed):
+        inset.plot(z,y,color=colors[index],marker=markers[index],lw=1.05,ms=3.)
+    inset.set(xscale="log",yscale="log",
+              xlim=(.8*min(z.min() for z,_ in collapsed),
+                    1.25*max(z.max() for z,_ in collapsed)),ylim=(1e-8,.014))
+    inset.set_xlabel(r"$(\mathfrak{a}^2\mathcal{B}/\Phi_0)^2N^{2\alpha}$",fontsize=12,labelpad=2)
+    inset.set_ylabel(r"$R_N(\mathcal{B})$",fontsize=12,labelpad=1.5)
+    inset.tick_params(labelsize=10,direction="in",top=True,right=True,pad=2)
+    inset.grid(ls=":",color="#d4d4d4",lw=.7)
+    inset.text(.045,.95,rf"$\alpha={alpha:.3f}\pm{fit['alpha_standard_error']:.3f}$",
+               transform=inset.transAxes,ha="left",va="top",fontsize=10,
+               bbox=dict(facecolor="white",edgecolor="#888888",alpha=.96,pad=2))
     return fig
 
 
@@ -141,6 +158,7 @@ def threshold(results):
 def render_all(directory, results=None):
     directory = Path(directory)
     directory.mkdir(parents=True,exist_ok=True)
+    export_tables(directory, results)
     style()
     for stem,function in (("zero_field_witten",zero_field),("R_delta_vs_B",fractional_shift),
                           ("B_c_vs_radius_and_size",threshold)):

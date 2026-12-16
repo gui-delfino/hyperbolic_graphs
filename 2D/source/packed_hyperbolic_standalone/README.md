@@ -12,4 +12,10 @@ python3 -m packed_hyperbolic plots --output figures
 python3 -m packed_hyperbolic verify
 ```
 
-To rebuild the exported adjacency matrices for all documented cutoffs, run `python3 ../../scripts/build_matrices.py` from the repository root.
+The magnetic-response figure now uses all four documented sizes and includes
+the fitted collapse inset. The zero-field figure still compares the two
+endpoint sizes. See the [2D reproduction instructions](../../README.md#reproducing-the-four-size-magnetic-response-figure)
+for the provenance of the intermediate tables and the fitted exponent.
+
+To rebuild the exported adjacency matrices for all documented cutoffs, run
+`python3 2D/scripts/build_matrices.py` from the repository root.
