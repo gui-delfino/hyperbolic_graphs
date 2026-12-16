@@ -26,7 +26,9 @@ python3 -m unittest discover -s 2D/tests -v
 
 The plotting command uses **all four sizes** in the table above and generates
 `2D/figures/R_delta_vs_B.pdf` and `.png`, including the dimensionless collapse
-inset. The original package command also generates the corrected figure:
+inset. The `figures/` directory contains generated outputs and is excluded
+from version control. The original package command also generates the
+corrected figure:
 
 ```sh
 cd 2D/source/packed_hyperbolic_standalone

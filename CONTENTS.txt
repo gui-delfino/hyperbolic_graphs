@@ -13,8 +13,6 @@ Files in the hyperbolic_graphs distribution
 2D/data/replays/shift_N99981.csv
 2D/data/replays/zero_field_N54986.csv
 2D/data/replays/zero_field_N99981.csv
-2D/figures/R_delta_vs_B.pdf
-2D/figures/R_delta_vs_B.png
 2D/layouts/wire_order_N10001_R8p515.npz
 2D/layouts/wire_order_N119911_R11.npz
 2D/layouts/wire_order_N12601_R8p75.npz

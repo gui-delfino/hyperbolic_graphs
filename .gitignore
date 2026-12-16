@@ -9,7 +9,6 @@ dist/
 # Generated reproduction outputs
 /reproduction/
 
-# Keep the reviewed magnetic-response preview; other outputs are reproducible.
-/2D/figures/*
-!/2D/figures/R_delta_vs_B.pdf
-!/2D/figures/R_delta_vs_B.png
+# Generated figures are reproduced locally for both datasets.
+/2D/figures/
+/3D/figures/
