@@ -19,7 +19,7 @@ from .magnetic import (SIZES as MAGNETIC_SIZES, FLUX_PER_NT,
 SIZES = (10001,282131)
 COLORS = ("#008080","#444881")
 MARKERS = ("o","s")
-LABELS = tuple(f"System size = {size:,}" for size in SIZES)
+LABELS = tuple(rf"$N={size:,}$".replace(",", "{,}") for size in SIZES)
 
 
 def table(name, results=None):
