@@ -8,9 +8,6 @@ from scipy.sparse.linalg import splu
 ROUND=128*np.finfo(float).eps
 
 
-START=6.315
-
-
 def cosine(x):
     # For |x|<1.7, alternating Taylor through degree 24, truncation < 3e-21.
     # The bound in weights() additionally covers floating products and the 12
@@ -40,7 +37,7 @@ def h_margin(M,h):
     return M@h - ROUND*(abs(M)@abs(h)+1)
 
 
-def global_comparison(e,a,err,pin,mu,upper,*,start=START):
+def global_comparison(e,a,err,pin,mu,upper,*,start):
     wlo,whi=weights(a,err,start,upper);u,v=e.T;n=len(pin)
     diag=pin+mu+rowsum(n,u,v,wlo)-1e-12
     M=sparse.diags(diag)-adjacency(n,u,v,np.maximum(abs(wlo),abs(whi)))
@@ -55,6 +52,7 @@ class Patch:
         n=len(pin);u,v=e.T
         remap=np.full(n,-1,dtype=np.int32);remap[sites]=np.arange(len(sites))
         incident=(remap[u]>=0)|(remap[v]>=0)
+        if len(sites)>80: raise MemoryError("Local block larger than 80 vertices")
         self.u,self.v=remap[u[incident]],remap[v[incident]]
         self.phase=a[incident];self.pin=pin[sites]+mu
         inside=(self.u>=0)&(self.v>=0)
@@ -91,7 +89,7 @@ class Patch:
         return bool(np.all(X[self.ports]>envelope[self.ports]))
 
 
-def patches(e,a,err,pin,mu,bd,graph,upper,depth,*,start=START):
+def patches(e,a,err,pin,mu,bd,graph,upper,depth,*,start):
     low,_=weights(a,err,start,upper)
     bad=np.flatnonzero(low<=0)
     crit=bad[np.argmax(abs(a[bad]))]

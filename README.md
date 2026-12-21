@@ -5,7 +5,7 @@ two-dimensional {4,5} tessellation and three-dimensional {4,3,5} honeycomb.
 
 | Dataset | Layouts | Contents |
 | --- | --- | --- |
-| [2D](2D/README.md) | 19 cutoffs, up to 140,011 vertices | Vertex adjacency, wire junctions, slot maps, layout metadata, four-size magnetic-response tables, collapse fit, and reproduction code |
+| [2D](2D/README.md) | 25 layered GIG cutoffs, up to 282,131 vertices | Vertex adjacency, wire junctions, slot maps, layout metadata, four-size magnetic-response tables and replays, collapse fit, and reproduction code |
 | [3D](3D/README.md) | 21 cutoffs, up to 55,697 vertices | Vertex adjacency, wire junctions, geometry and slot maps, numerical tables, original run inputs and checkpoints, and scripts for validation, solver replay, and figures |
 
 The square vertex adjacency and rectangular wire-junction matrix use different
@@ -30,11 +30,15 @@ Mehmet Dede and Guilherme Delfino contributed equally to this work.
 
 From the repository root, run `python3 2D/scripts/reproduce.py` after
 installing the 2D requirements. This generates all four curves
-(`N=10,001`, `54,986`, `99,981`, `140,011`) and the fitted collapse inset.
+(`N=10,001`, `100,711`, `191,421`, `282,131`) and the fitted collapse inset.
 Run `python3 2D/scripts/validate.py` to check table coverage and fit provenance.
 See the [2D README](2D/README.md#reproducing-the-four-size-magnetic-response-figure)
-for commands, replay details, and the distinction between the original
-endpoint tables and freshly recomputed intermediate tables.
+for commands, per-mass replay data for all four sizes, and fit provenance.
+The 2D layouts use the layered grid intersection graph (GIG) order with
+1 µm wire pitch and no unintended wire intersections. The largest system
+has a 64,383 µm maximum wire span and a 0.064383 mm² largest elementary
+plaquette. Run `python3 2D/scripts/verify_tessellation.py` for an independent
+geometry and wiring audit.
 
 The large dense 2D wire array and raw 3D Green matrices are omitted. The 2D
 sparse matrices and the 3D solver inputs and replay commands are included.

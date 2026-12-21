@@ -16,7 +16,7 @@ from .layout import DATA
 from .magnetic import (SIZES as MAGNETIC_SIZES, FLUX_PER_NT,
                        response_table, fit_collapse, export_tables)
 
-SIZES = (10001,140011)
+SIZES = (10001,282131)
 COLORS = ("#008080","#444881")
 MARKERS = ("o","s")
 LABELS = tuple(f"System size = {size:,}" for size in SIZES)
@@ -93,7 +93,7 @@ def fractional_shift(results):
         ax.errorbar(x[available],y[available],yerr=e[available],fmt="none",
                     color=colors[index],elinewidth=.8,capsize=2.)
         collapsed.append(((FLUX_PER_NT*x)**2*size**(2*alpha),y))
-    ax.set(xscale="log",yscale="log",xlim=(.9*min(fields),1.115*max(fields)),ylim=(1e-8,.014),
+    ax.set(xscale="log",yscale="log",xlim=(.9*min(fields),1.115*max(fields)),ylim=(1e-8,.05),
            xticks=[.5,1,2,5,10,20,50,100,150],xlabel=r"$\mathcal{B}\,[\mathrm{nT}]$",
            ylabel=r"$R_N(\mathcal{B})$")
     ax.xaxis.set_major_formatter(FuncFormatter(lambda x,_:f"{x:g}"))
@@ -106,7 +106,7 @@ def fractional_shift(results):
         inset.plot(z,y,color=colors[index],marker=markers[index],lw=1.05,ms=3.)
     inset.set(xscale="log",yscale="log",
               xlim=(.8*min(z.min() for z,_ in collapsed),
-                    1.25*max(z.max() for z,_ in collapsed)),ylim=(1e-8,.014))
+                    1.25*max(z.max() for z,_ in collapsed)),ylim=(1e-8,.05))
     inset.set_xlabel(r"$(\mathfrak{a}^2\mathcal{B}/\Phi_0)^2N^{2\alpha}$",fontsize=12,labelpad=2)
     inset.set_ylabel(r"$R_N(\mathcal{B})$",fontsize=12,labelpad=1.5)
     inset.tick_params(labelsize=10,direction="in",top=True,right=True,pad=2)
@@ -126,12 +126,12 @@ def threshold(results):
     fig.subplots_adjust(left=.10,right=.975,bottom=.17,top=.765,wspace=.13)
     color,fit_color = "#9c3248","#303c47"
     panels = [
-        (radius,"linear",r"$R$ (linear scale)",[7.5,8,8.5,9,9.5,10,10.5,11],(7.23,11.43)),
-        (vertices,"log",r"System size $N$ (log scale)",[4000,10000,25000,60000,140000],(3200,158000)),
+        (radius,"linear",r"$R$ (linear scale)",[7.5,8,8.5,9,9.5,10,10.5,11,11.5,12],(7.23,12.18)),
+        (vertices,"log",r"System size $N$ (log scale)",[4000,10000,30000,90000,280000],(2800,390000)),
     ]
     for ax,(values,scale,xlabel,ticks,limits) in zip(axes,panels):
-        ax.set(xscale=scale,yscale="log",xlim=limits,ylim=(5,680),xticks=ticks,
-               yticks=[6,10,20,50,100,200,400],xlabel=xlabel)
+        ax.set(xscale=scale,yscale="log",xlim=limits,ylim=(5,850),xticks=ticks,
+               yticks=[6,10,20,50,100,200,400,800],xlabel=xlabel)
         ax.xaxis.set_major_formatter(FuncFormatter(lambda v,_:f"{v:,.0f}" if v>=1000 else f"{v:g}"))
         ax.yaxis.set_major_formatter(FuncFormatter(lambda v,_:f"{v:g}"))
         ax.yaxis.set_minor_formatter(NullFormatter())

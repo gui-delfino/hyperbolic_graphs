@@ -1,4 +1,4 @@
-Certification between scan points
+Certification between scan points for the layered GIG
 
 1. Below the bond-wise field recorded for a layout, all bond cosines are strictly positive. The pinned connected Laplacian has a strictly positive inverse throughout that range.
 
@@ -8,5 +8,11 @@ Certification between scan points
 
 4. To see why these local tests suffice, split the precision into the block diagonal D of the patches and the exterior, minus the nonnegative coupling C across the cut. The exterior inverse is entrywise nonnegative and strictly positive within each connected component. The symmetric matrix D^(-1/2) C D^(-1/2) has eigenvalues in +/- pairs because C connects the patches only to the exterior. Positive definiteness of K gives largest eigenvalue below one, hence a convergent block Neumann expansion of K^-1. In each boundary-to-boundary term all appearances of a patch inverse use terminal entries. All these factors are nonnegative, and connectivity gives a positive term for every boundary pair. The certificate covers every real field in the union of the verified intervals. The mass-continuum check includes the mass interval as diagonal uncertainty.
 
-5. At the negative end of each bracket the script solves the full signed system separately with SuperLU. It bounds the residual against the same coefficient and arithmetic enclosures and applies the comparison vector h to enclose the exact response. The witness remains strictly negative after its error bound is added. Refined numerical crossings and guaranteed continuous brackets are stored separately.
+5. At the negative end of each bracket the script solves the full signed system separately with SuperLU. It bounds the residual against the same coefficient and arithmetic enclosures and solves the comparison system for a componentwise enclosure. The positive vector h controls the remaining residual of this second solve. The witness remains strictly negative after its error bound is added. Refined numerical crossings and guaranteed continuous brackets are stored separately.
 
+
+6. All 22 GIG radii use the same test over 0 <= m²/J <= 4. The local patches have independent subdivisions. The verifier checks that the rectangles for each patch cover the entire field and mass interval. The proofs use 3,544 rectangles in total and up to 35 vertices per patch. A strict lower endpoint means that every field from zero through that endpoint has strictly positive boundary correlations. The upper endpoint has a specific negative boundary pair at m²/J = 4. The upper witness field is the plotted value.
+
+7. The certificate tables in packed_hyperbolic/data/ give zero-based vertex IDs. Each record in threshold_details.json contains the numerical bisection bracket, geometric information, projected phase diagnostics and negative witness. The full layout has its positive certificate in certificate_R11p8584.json. All other positive certificates are included in threshold_details.json. The field bounds in each boxes_per_patch rectangle are in nT and the last two coordinates are bounds on m²/J. The logarithmic fits in threshold_growth_fits.json use natural logs and the same verified upper witness fields as the plot.
+
+Run python3 -m packed_hyperbolic verify from the package directory with normal Python assertions enabled. Use --radius 11.8584 for a single full-size check or --matrix-only for a geometry check.

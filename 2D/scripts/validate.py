@@ -34,10 +34,24 @@ def main():
     if args.results is None:
         graph = ROOT/"source"/"packed_hyperbolic_standalone"/"packed_hyperbolic"/"data"/"reference_graph.npz"
         graph_hash = hashlib.sha256(graph.read_bytes()).hexdigest()
-        for size in (54986, 99981):
+        replay_manifest=json.loads((ROOT/"data"/"replays"/"replay_manifest.json").read_text())
+        if set(replay_manifest)!={str(size) for size in SIZES}:
+            raise AssertionError("Expected replay provenance for all four GIG systems")
+        from packed_hyperbolic.layout import REFERENCE_RADIUS, compactify, layered_slots
+        full = compactify(REFERENCE_RADIUS)
+        if not np.array_equal(layered_slots(full), full.slot_um):
+            raise AssertionError("The reference slots differ from the reconstructed layered GIG")
+        for size in SIZES:
+            for name,digest in replay_manifest[str(size)]["files"].items():
+                path=ROOT/"data"/"replays"/name
+                if hashlib.sha256(path.read_bytes()).hexdigest()!=digest:
+                    raise AssertionError(f"Replay file checksum mismatch: {name}")
             metadata = json.loads((ROOT/"data"/"replays"/f"fit_metadata_N{size}.json").read_text())
             if metadata["vertices"] != size or metadata["reference_graph_sha256"] != graph_hash:
                 raise AssertionError(f"Replay geometry provenance mismatch for N={size}")
+            layout = compactify(metadata["radius"])
+            if hashlib.sha256(layout.slot_um.astype("<i4").tobytes()).hexdigest() != metadata["slot_sha256"]:
+                raise AssertionError(f"Replay wire ordering mismatch for N={size}")
             sources = metadata["source_vertex_ids"]
             if len(sources) != 512 or len(set(sources)) != 512 or not all(0 <= s < size for s in sources):
                 raise AssertionError(f"Unexpected replay source sample for N={size}")
@@ -51,6 +65,13 @@ def main():
                 maximum = max(abs(float(r["R_delta"])) for r in batch)
                 if not np.isclose(maximum, float(row["max_abs_R_delta"]), rtol=1e-12, atol=1e-15):
                     raise AssertionError(f"Response table is inconsistent with per-mass fits for N={size}")
+            archived = ROOT/"source"/"packed_hyperbolic_standalone"/"packed_hyperbolic"/"data"/f"shift_N{size}.csv"
+            replay = ROOT/"data"/"replays"/f"shift_N{size}.csv"
+            if archived.read_bytes() != replay.read_bytes():
+                raise AssertionError(f"Canonical response is not the complete GIG replay for N={size}")
+            base=ROOT/"source"/"packed_hyperbolic_standalone"/"packed_hyperbolic"/"data"
+            if (base/f"zero_field_N{size}.csv").read_bytes() != (ROOT/"data"/"replays"/f"zero_field_N{size}.csv").read_bytes():
+                raise AssertionError(f"Canonical zero-field table disagrees with replay for N={size}")
     print("All four sizes and the stored fitted collapse are consistent.")
 
 

@@ -1,0 +1,58 @@
+{
+  "10001": {
+    "vertices": 10001,
+    "reference_graph_sha256": "f4ab203de0cfb067a1f7b28dcd06181022f2f7deb12044d4cf6c9602517043e9",
+    "slot_sha256": "e545f8a2d8cc0a3fc2e5ae6fc970d80818ca03c129f1f4f64d647e0a8a61dcac",
+    "sources": 512,
+    "masses": 17,
+    "fields": 27,
+    "files": {
+      "shift_N10001.csv": "8fbdd392299f587210ead1864f18763424f3622a31526a81fcf0ee5c59e795b2",
+      "zero_field_N10001.csv": "1def0c6aed8bf287d67ca17acc902a93ee1927f13d61ce8a53747c1dcd5a6caf",
+      "fits_N10001.csv": "04e7945526f3eeb55a2c57e6a991a80ed8087083b00715452b2d19da6dbafd42",
+      "fit_metadata_N10001.json": "2395297be96c1ad2dfca7d5878a01fd8dbd7fa787de30b841cb281c7fa1af86d"
+    }
+  },
+  "100711": {
+    "vertices": 100711,
+    "reference_graph_sha256": "f4ab203de0cfb067a1f7b28dcd06181022f2f7deb12044d4cf6c9602517043e9",
+    "slot_sha256": "7fc5fc7e536ae611c37e185d23b872468d3a13e3a2c0b8f53b60e401f52879d5",
+    "sources": 512,
+    "masses": 17,
+    "fields": 16,
+    "files": {
+      "shift_N100711.csv": "7ff2161578415fd38824bfc3ab340811dbadf0bd46dea9e0a54f69936e7cd837",
+      "zero_field_N100711.csv": "1cf3b775e0a9d0a902c5a3c3e6a1d82835b1c77831a4f06d9129f3d95846c83d",
+      "fits_N100711.csv": "0d561ab05954e47b4d6cde2bd66ee74ddd0241b23848d83b16940f553bdc8773",
+      "fit_metadata_N100711.json": "2a31066f694d134061e44d0c159267832f4c90b06e9024775ea37c7e7d251ef7"
+    }
+  },
+  "191421": {
+    "vertices": 191421,
+    "reference_graph_sha256": "f4ab203de0cfb067a1f7b28dcd06181022f2f7deb12044d4cf6c9602517043e9",
+    "slot_sha256": "6efaf07f6f892a26ee0a163d1656f0ac73ab2e61e523f8f71067b124c98a0357",
+    "sources": 512,
+    "masses": 17,
+    "fields": 13,
+    "files": {
+      "shift_N191421.csv": "ce1608d32e1c450b6496f7be9827a582d80c143c58a79a93dfd60923204e15fb",
+      "zero_field_N191421.csv": "27886a1f723b743381a95f60dcdc37f715b8965698dc805f9efefa65f266779b",
+      "fits_N191421.csv": "2cf05b2e36ebaf58b3048ae23fc36e4c7574e6f03fefd93657eeccd5c3e27306",
+      "fit_metadata_N191421.json": "d52d590162894c0472ab799801b16bac8be990f79995a42ebc36b4b2a5cd2d6f"
+    }
+  },
+  "282131": {
+    "vertices": 282131,
+    "reference_graph_sha256": "f4ab203de0cfb067a1f7b28dcd06181022f2f7deb12044d4cf6c9602517043e9",
+    "slot_sha256": "aeccb366b8f3f1c645fc9bf2d720c1a28a18e8e7d9ec26ee0981e534e5fc05a2",
+    "sources": 512,
+    "masses": 17,
+    "fields": 12,
+    "files": {
+      "shift_N282131.csv": "80e867b4964078a861122e630c990010739ee66413df67c86dc7632af281b874",
+      "zero_field_N282131.csv": "ab2c8c8dcdc2fc71dad08461861ae067298643f3a409f82eee41d41b0b357ced",
+      "fits_N282131.csv": "b1e461e7729a5eb728740abc15ae8f8371625d6656242460e57682d4c0fee3df",
+      "fit_metadata_N282131.json": "07f0a9062289a2e38b4c74d3a4fc49a4464a781af1d859e3922776c5550ce76d"
+    }
+  }
+}

@@ -12,14 +12,8 @@ import numpy as np
 from . import _numerics as kernels
 from .layout import DATA, REFERENCE_RADIUS, compactify
 
-RADII = {10001:8.515, 54986:10.2271165567,
-         99981:10.8172677369, 140011:REFERENCE_RADIUS}
-# Intermediate runs were not included in the original public archive. These
-# explicit replacement grids stay below the nonnegative-bond field bound.
-REPLAY_FIELDS = {
-    54986: [0., .5, 1., 1.5, 2., 3., 4., 5., 6., 8., 10., 12., 14.],
-    99981: [0., .5, 1., 1.5, 2., 3., 4., 5., 6., 7., 8.],
-}
+RADII = {10001:8.515, 100711:10.823,
+         191421:11.4701, 282131:REFERENCE_RADIUS}
 TEMPLATE_MASSES = np.arange(1,12)/np.sqrt(8.)
 MASSES = np.unique(np.r_[[0.,.25,.5,1.,2.25,4.],TEMPLATE_MASSES])
 
@@ -38,11 +32,8 @@ def recompute(size, output, n_sources=512, first_fields=None):
     if layout.vertices != size:
         raise ArithmeticError("The reference graph has an unexpected vertex count")
     table = DATA/f"shift_N{size}.csv"
-    if table.exists():
-        with table.open(newline="") as file:
-            field = np.array([float(row["B_nT"]) for row in csv.DictReader(file)])
-    else:
-        field = np.array(REPLAY_FIELDS[size], dtype=float)
+    with table.open(newline="") as file:
+        field = np.array([float(row["B_nT"]) for row in csv.DictReader(file)])
     if first_fields is not None:
         field = field[:first_fields]
     edges = layout.edges
@@ -73,7 +64,6 @@ def recompute(size, output, n_sources=512, first_fields=None):
     delta = np.zeros((len(field),len(MASSES)))
     source_error = np.zeros_like(delta)
     replicates = np.zeros(delta.shape+(len(sources),))
-    targets = [boundary[boundary!=s] for s in sources]
 
     # Four sparse factors are held at once to reuse each angular predictor.
     # No dense covariance is formed. The console entry point uses one BLAS thread.
@@ -86,7 +76,9 @@ def recompute(size, output, n_sources=512, first_fields=None):
                 moments = np.empty((len(batch),len(sources),6))
                 for solver,(bi,mi) in zip(solvers,batch):
                     solver.factor(field_weights[bi],pin,MASSES[mi])
-                for si,(s,t) in enumerate(zip(sources,targets)):
+                for si,s in enumerate(sources):
+                    # Hold one target index array at a time on the largest disk.
+                    t = boundary[boundary!=s]
                     x = kernels.witten_x(s,t,theta,rho)-14.
                     sx,sxx = x.sum(),x@x
                     for j,solver in enumerate(solvers[:len(batch)]):
@@ -131,5 +123,7 @@ def recompute(size, output, n_sources=512, first_fields=None):
                 field_nT=field.tolist(), masses=MASSES.tolist(), positive_through_nT=bound,
                 positivity_method=bound_method, phase_diagnostics=phase_info,
                 reference_graph_sha256=hashlib.sha256((DATA/"reference_graph.npz").read_bytes()).hexdigest(),
-                provenance="fresh solver replay; not recovered original intermediate-run data")
+                slot_sha256=hashlib.sha256(layout.slot_um.astype("<i4").tobytes()).hexdigest(),
+                longest_wire_um=layout.longest_wire_um(),crossings=len(layout.edges),
+                provenance="compact layered GIG, scalar solver replay")
     (output/f"fit_metadata_N{size}.json").write_text(json.dumps(info,indent=2)+"\n")

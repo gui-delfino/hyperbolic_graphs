@@ -9,7 +9,7 @@ import numpy as np
 from scipy.sparse import csr_matrix, save_npz
 
 DATA = Path(__file__).with_name("data")
-REFERENCE_RADIUS = 11.1546
+REFERENCE_RADIUS = 11.8584
 
 
 @lru_cache(maxsize=1)
@@ -98,7 +98,7 @@ class Layout:
 
 
 def compactify(radius):
-    """Cut the supplied R=11.1546 layout and close gaps at 1 μm pitch."""
+    """Cut the supplied R=11.8584 layout and close gaps at 1 μm pitch."""
     radius = float(radius)
     if not 0 <= radius <= REFERENCE_RADIUS:
         raise ValueError(f"radius must be between 0 and {REFERENCE_RADIUS}")
@@ -120,3 +120,76 @@ def compactify(radius):
     faces = graph["faces"][graph["faces"].max(axis=1)<count]
     return Layout(radius,slots,family.copy(),edges,faces,graph["shell"][:count].copy(),
                   graph["shell_radii"][:shells].copy(),graph["theta"][:count].copy())
+
+
+def crossings(edges):
+    """Count inclusive horizontal/vertical segment intersections by a row sweep."""
+    if not len(edges):
+        return 0
+    yr, rows = np.unique(edges[:, 0], return_inverse=True)
+    xc, cols = np.unique(edges[:, 1], return_inverse=True)
+    rows, cols = rows.ravel(), cols.ravel()
+    left = np.full(len(yr), len(xc), np.int32)
+    right = np.full(len(yr), -1, np.int32)
+    bottom = np.full(len(xc), len(yr), np.int32)
+    top = np.full(len(xc), -1, np.int32)
+    np.minimum.at(left, rows, cols)
+    np.maximum.at(right, rows, cols)
+    np.minimum.at(bottom, cols, rows)
+    np.maximum.at(top, cols, rows)
+    starts = np.argsort(bottom)
+    stops = np.argsort(top)
+    by_start, by_stop = bottom[starts].tolist(), top[stops].tolist()
+    starts, stops = starts.tolist(), stops.tolist()
+    tree = [0] * (len(xc) + 1)
+
+    def add(col, step):
+        i = col + 1
+        while i < len(tree):
+            tree[i] += step
+            i += i & -i
+
+    def count(end):
+        result = 0
+        while end:
+            result += tree[end]
+            end -= end & -end
+        return result
+
+    total = a = b = 0
+    for y, (lo, hi) in enumerate(zip(left.tolist(), right.tolist())):
+        while a < len(starts) and by_start[a] <= y:
+            add(starts[a], 1)
+            a += 1
+        while b < len(stops) and by_stop[b] < y:
+            add(stops[b], -1)
+            b += 1
+        total += count(hi + 1) - count(lo)
+    return total
+
+def layered_slots(layout, root=158889):
+    """Rebuild the two orders on the full reference disk before restriction.
+
+    Use undirected graph distance from the exposed root. Within a distance
+    layer use the viewing angle in the Klein disk, reversed for columns.
+    Smaller disks keep these relative orders and close gaps independently.
+    """
+    from scipy.sparse.csgraph import shortest_path
+    if layout.vertices != 282131 or layout.family[root] != 0:
+        raise ValueError("Rebuild on the full reference disk with a horizontal root")
+    u, v = layout.edges.T
+    n = layout.vertices
+    graph = csr_matrix((np.ones(len(u),np.int8),(u,v)),shape=(n,n))
+    distance = shortest_path(graph, directed=False, unweighted=True, indices=root)
+    if not np.isfinite(distance).all() or not np.all(abs(distance[u]-distance[v])==1):
+        raise ArithmeticError("Unexpected distance layers")
+    z = np.tanh(layout.rho)*np.exp(1j*layout.theta)
+    angle = np.angle((z-z[root])/(-z[root]))
+    ids = np.lexsort((angle*(1.-2.*layout.family),distance))
+    slots = np.empty(n,dtype=np.int32)
+    for family in (0,1):
+        vertices = ids[layout.family[ids]==family]
+        slots[vertices] = np.arange(len(vertices))
+    if crossings(slots[layout.edges]) != len(layout.edges):
+        raise ArithmeticError("Layered wire order has an unintended crossing")
+    return slots

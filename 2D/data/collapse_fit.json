@@ -1,63 +1,63 @@
 {
   "model": "R_N(B) = gamma * (pitch_m^2 * B_T / Phi0_Wb)^2 * N^(2*alpha)",
   "method": "weighted nonlinear least squares on all positive-field rows",
-  "alpha": 1.2393313999779758,
-  "alpha_standard_error": 0.017520366309984273,
-  "gamma": 5.5117571485021165e-05,
-  "gamma_standard_error": 2.0901904247786642e-05,
-  "amplitude_at_reference_N": 452836.34235298075,
+  "alpha": 1.0281969524211487,
+  "alpha_standard_error": 0.0017007119621471037,
+  "gamma": 0.010026799865744479,
+  "gamma_standard_error": 0.00038386941095024606,
+  "amplitude_at_reference_N": 1685535.7407729507,
   "reference_N": 10000.0,
-  "chi_square": 225.19639616105997,
-  "degrees_of_freedom": 61,
-  "reduced_chi_square": 3.6917441993616387,
-  "covariance_scale": 3.6917441993616387,
+  "chi_square": 22.44093024216901,
+  "degrees_of_freedom": 62,
+  "reduced_chi_square": 0.3619504877769195,
+  "covariance_scale": 1.0,
   "covariance_amplitude_alpha": [
     [
-      867658088.0013968,
-      -435.37026274374216
+      186948914.5231271,
+      -19.143520730561445
     ],
     [
-      -435.3702627437422,
-      0.00030696323563603195
+      -19.143520730561445,
+      2.8924211781902516e-06
     ]
   ],
-  "points": 63,
+  "points": 64,
   "pitch_m": 1e-06,
   "Phi0_Wb": 2.0678338484619295e-15,
   "sizes": [
     10001,
-    54986,
-    99981,
-    140011
+    100711,
+    191421,
+    282131
   ],
   "inputs": {
     "10001": {
       "file": "shift_N10001.csv",
-      "sha256": "7d137b624a763d7f56b5cb3dda9d0066dd1f402ef969aee327abcd88a8d11865",
-      "positive_field_rows": 27,
+      "sha256": "8fbdd392299f587210ead1864f18763424f3622a31526a81fcf0ee5c59e795b2",
+      "positive_field_rows": 26,
       "field_min_nT": 0.5,
-      "field_max_nT": 156.946
+      "field_max_nT": 232.0
     },
-    "54986": {
-      "file": "shift_N54986.csv",
-      "sha256": "b3514c4d14ac8bc1ed0e755c3c2418f87835d24df22669cf40718344031f9cd9",
+    "100711": {
+      "file": "shift_N100711.csv",
+      "sha256": "7ff2161578415fd38824bfc3ab340811dbadf0bd46dea9e0a54f69936e7cd837",
+      "positive_field_rows": 15,
+      "field_min_nT": 0.5,
+      "field_max_nT": 24.6
+    },
+    "191421": {
+      "file": "shift_N191421.csv",
+      "sha256": "ce1608d32e1c450b6496f7be9827a582d80c143c58a79a93dfd60923204e15fb",
       "positive_field_rows": 12,
       "field_min_nT": 0.5,
-      "field_max_nT": 14.0
+      "field_max_nT": 13.1
     },
-    "99981": {
-      "file": "shift_N99981.csv",
-      "sha256": "14e04162b51e38aa04c164e6ddf87da71c44318271a4615f539b808bf4ff48c5",
-      "positive_field_rows": 10,
+    "282131": {
+      "file": "shift_N282131.csv",
+      "sha256": "80e867b4964078a861122e630c990010739ee66413df67c86dc7632af281b874",
+      "positive_field_rows": 11,
       "field_min_nT": 0.5,
-      "field_max_nT": 8.0
-    },
-    "140011": {
-      "file": "shift_N140011.csv",
-      "sha256": "3e32a2c0106ce6a4cdc902000fe95c6ba0fa40eb8b37c35d9a7a3ff15f17eebc",
-      "positive_field_rows": 14,
-      "field_min_nT": 0.5,
-      "field_max_nT": 6.35
+      "field_max_nT": 8.5
     }
   },
   "uncertainty_note": "Local covariance scaled by max(1,chi2/dof); correlations between field rows are not modeled."

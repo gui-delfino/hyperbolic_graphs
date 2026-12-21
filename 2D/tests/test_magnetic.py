@@ -23,8 +23,8 @@ class MagneticDataTests(unittest.TestCase):
 
     def test_missing_size_is_an_error_not_a_two_curve_fallback(self):
         with TemporaryDirectory() as tmp:
-            with self.assertRaisesRegex(FileNotFoundError, "N=54986"):
-                response_table(54986, tmp)
+            with self.assertRaisesRegex(FileNotFoundError, "N=100711"):
+                response_table(100711, tmp)
 
     def synthetic(self, directory):
         # Independent SI calculation: Phi0=h/(2e), pitch=one micrometre.
@@ -54,7 +54,7 @@ class MagneticDataTests(unittest.TestCase):
     def test_nonfinite_input_is_rejected(self):
         with TemporaryDirectory() as tmp:
             self.synthetic(tmp)
-            path = Path(tmp)/"shift_N54986.csv"
+            path = Path(tmp)/"shift_N100711.csv"
             with path.open() as stream:
                 rows = list(csv.DictReader(stream))
             rows[1]["max_abs_R_delta"] = "nan"
@@ -63,7 +63,7 @@ class MagneticDataTests(unittest.TestCase):
                 out.writeheader()
                 out.writerows(rows)
             with self.assertRaisesRegex(ValueError, "Nonfinite"):
-                response_table(54986, tmp)
+                response_table(100711, tmp)
 
 
 if __name__ == "__main__":

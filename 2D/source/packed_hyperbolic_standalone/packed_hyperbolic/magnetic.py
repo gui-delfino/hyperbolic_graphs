@@ -14,7 +14,7 @@ from scipy.optimize import curve_fit
 
 from .layout import DATA
 
-SIZES = (10001, 54986, 99981, 140011)
+SIZES = (10001, 100711, 191421, 282131)
 PHI0_WB = 6.62607015e-34/(2*1.602176634e-19)
 PITCH_M = 1e-6
 FLUX_PER_NT = PITCH_M**2*1e-9/PHI0_WB
